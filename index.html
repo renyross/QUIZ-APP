@@ -160,7 +160,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
 .memento-note { color:#889ab1; font-size:12px; line-height:1.8; margin-bottom:28px; max-width:750px; }
 .memento-card { display:flex; flex-direction:column; align-items:start; border:1px solid #ffffff15; border-radius:12px; background:#0d1726; padding:26px; }
 .memento-category { color:#ccb17c; font-size:10px; letter-spacing:.09em; text-transform:uppercase; }
-.memento-card h3 { font-family:Cinzel,serif; font-size:18px; color:#edf0f5; line-height:1.5; margin:12px 0 16px; }
+.memento-card h4 { font-family:Cinzel,serif; font-size:18px; color:#edf0f5; line-height:1.5; margin:12px 0 16px; }
 .memento-copy { white-space:pre-line; color:#b4c0d1; font-size:13px; line-height:1.9; margin-bottom:22px; }
 .memento-reference { margin-top:auto; padding-top:16px; border-top:1px solid #ffffff12; width:100%; font-size:11px; line-height:1.7; color:#ccb17c; text-decoration:none; }
 .memento-reference:hover { color:#f0dfb9; text-decoration:underline; }
@@ -7094,21 +7094,35 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         list.innerHTML = '<p class="memento-empty">Aucune fiche trouvée. Essayez un autre terme ou changez les filtres.</p>';
         return;
       }
-      list.innerHTML = filtered.map((item, index) => {
+      const renderCard = item => {
         const source = MEMENTO_SOURCES[item.source];
-        const showHeading = !themeSelect.value && (index === 0 || filtered[index - 1].category !== item.category);
-        const heading = showHeading ? `<h3 class="memento-theme-heading">${escapeMemento(item.category)}<span>${filtered.filter(card => card.category === item.category).length} fiches</span></h3>` : '';
         const reference = escapeMemento(source.name) + (item.pages.length ? ' · p. ' + item.pages.join(', ') : ' · Texte transmis');
         const pageLink = source.url && item.pages.length
           ? `<a class="underline underline-offset-2" href="${escapeMemento(encodeURI(source.url))}#page=${item.pages[0]}" target="_blank" rel="noopener">${reference} (PDF)</a>`
           : reference;
-        return `${heading}<article class="memento-card">
+        return `<article class="memento-card">
           <span class="memento-category">${escapeMemento(item.category)}</span>
           ${getMementoRites(item).filter(rite => rite !== 'unspecified').map(rite => `<span class="memento-category">${escapeMemento(RITE_LABELS[rite])}</span>`).join(' ')}
-          <h3>${escapeMemento(item.title)}</h3>
+          <h4>${escapeMemento(item.title)}</h4>
           <div class="memento-copy">${escapeMemento(item.qa)}</div>
           <p class="memento-reference">${pageLink}</p>
         </article>`;
+      };
+      const groups = new Map();
+      for (const item of filtered) {
+        const rites = getMementoRites(item);
+        const key = rite || (rites.length > 1 ? 'comparison' : rites[0]);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(item);
+      }
+      const labels = { ...RITE_LABELS, comparison: 'Comparaisons entre rites' };
+      const order = ['reaa', 'rapmm', 'york', 'french', 'comparison', 'unspecified'];
+      list.innerHTML = order.filter(key => groups.has(key)).map(key => {
+        const cards = groups.get(key);
+        return `<section class="space-y-4" aria-labelledby="memento-rite-${key}">
+          <h3 id="memento-rite-${key}" class="memento-theme-heading">${escapeMemento(labels[key])}<span>${cards.length} fiche${cards.length === 1 ? '' : 's'}</span></h3>
+          ${cards.map(renderCard).join('')}
+        </section>`;
       }).join('');
     }
 
