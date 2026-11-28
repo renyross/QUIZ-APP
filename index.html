@@ -247,7 +247,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     .memento-library summary { cursor: pointer; }
     .memento-library ul { list-style: disc; margin: 0.5rem 0 0 1.5rem; }
     .memento-library a { display: inline-block; padding: 0.25rem 0; text-decoration: underline; text-underline-offset: 3px; }
-    .rite-paths { margin-bottom: 26px; padding: 18px; border: 1px solid #ffffff18; border-radius: 12px; background: #111d2d; }
+    .rite-paths { scroll-margin-top: 90px; margin-bottom: 26px; padding: 18px; border: 1px solid #ffffff18; border-radius: 12px; background: #111d2d; }
     .rite-paths h4 { color: #e1cc9e; font-weight: 600; }
     .rite-paths p { margin: 4px 0 14px; font-size: 0.8rem; color: #a9b7ca; }
     #ritePaths { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; }
@@ -365,9 +365,9 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
           </span>
         </div>
 
-        <div class="rite-paths">
+        <div class="rite-paths" id="riteSection">
           <h4>Réviser par rite</h4>
-          <p>Le classement suit les rites indiqués dans les sources. Les usages peuvent varier selon les loges.</p>
+          <p>Les parcours suivent les sources. Une comparaison peut figurer dans plusieurs rites. Les usages d’une loge peuvent varier.</p>
           <div id="ritePaths"></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="categoriesGrid">
@@ -1247,7 +1247,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         options: ["Jakin au REAA et Boaz au Rite français", "Boaz au REAA et Jakin au Rite français", "Boaz dans les deux rites", "Jakin dans les deux rites"],
         answer: 1,
         explanation: "Au REAA, la colonne des Apprentis est la colonne B:. (Boaz), alors qu'au Rite Français elle est traditionnellement inversée.",
-        source: "Livret de l'Apprenti Maçon"
+        source: "Livret de l’Apprenti Maçon · page PDF 25"
       },
       {
         id: 74,
@@ -6408,6 +6408,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
   },
   {
     "title": "Le silence et les trois vertus en situation",
+    "rites": ["rapmm"],
     "category": "Le travail quotidien de l’Apprenti",
     "source": "rapmm",
     "pages": [
@@ -6418,6 +6419,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
   },
   {
     "title": "Revenir sur sa journée",
+    "rites": ["rapmm"],
     "category": "Le travail quotidien de l’Apprenti",
     "source": "rapmm",
     "pages": [
@@ -6596,6 +6598,19 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       "rapmm"
     ],
     "qa": "Le guide attribue à Memphis-Misraïm la question « Qu’y a-t-il de commun entre vous et moi ? ». La réponse donnée sur la page suivante est « La Franc-Maçonnerie »."
+  },
+  {
+    "title": "Les colonnes de l’Apprenti et du Compagnon",
+    "category": "Rites, grades & obédiences",
+    "source": "book",
+    "pages": [
+      25
+    ],
+    "rites": [
+      "reaa",
+      "french"
+    ],
+    "qa": "Le livret de Santiago donne les repères suivants.\n\nRite français · Jakin (J) pour l’Apprenti, Boaz (B) pour le Compagnon.\nREAA · Boaz (B) pour l’Apprenti, Jakin (J) pour le Compagnon."
   }
 ];
 
@@ -6614,6 +6629,8 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     const QUESTION_RITES = new Map([
       [49, ['reaa']], [50, ['reaa']], [73, ['reaa', 'french']],
       [225, ['york']], [303, ['rapmm']],
+      [306, ['rapmm']], [307, ['rapmm']], [308, ['rapmm']],
+      [309, ['rapmm']], [310, ['rapmm']], [311, ['rapmm']],
       [340, ['reaa']], [341, ['reaa']], [342, ['reaa']], [343, ['reaa', 'french']]
     ]);
 
@@ -6655,12 +6672,12 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       renderCatechism();
     });
 
-    function navigate(viewName) {
+    function navigate(viewName, scrollToTop = true) {
       document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById('view-' + viewName);
       if (target) {
         target.classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (scrollToTop) window.scrollTo({ top: 0, behavior: 'smooth' });
       }
       closeMobileMenu();
       document.querySelectorAll('[data-mobile-view]').forEach(button => {
@@ -6703,6 +6720,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       const nav = document.getElementById('mobileDataNavigation');
       nav.innerHTML = `
         <button class="mobile-home-link" data-mobile-view="home" aria-current="page" onclick="navigate('home')">Accueil <span aria-hidden="true">↗</span></button>
+        <button class="mobile-home-link" type="button" onclick="openRiteSection()">Réviser par rite <span aria-hidden="true">↗</span></button>
         <details class="mobile-menu-group">
           <summary><span>Les ateliers<small>${categories.length} thèmes · ${QUIZ_DATA.length} questions</small></span><span class="mobile-chevron" aria-hidden="true"></span></summary>
           <div class="mobile-submenu">${categories.map(([id, name]) => `<button onclick="startQuiz('${id}')">${escapeMemento(name)}<span class="mobile-count">${QUIZ_DATA.filter(q => q.cat === id).length} QCM</span></button>`).join('')}</div>
@@ -6726,6 +6744,11 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
           });
         });
       });
+    }
+
+    function openRiteSection() {
+      navigate('home', false);
+      document.getElementById('riteSection').scrollIntoView({ block: 'start' });
     }
 
     function openMobileMemento(themeIndex, rite = '') {
