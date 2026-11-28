@@ -243,6 +243,19 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
 .memento-theme-heading { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:16px; margin:20px 0 2px; padding-bottom:12px; border-bottom:1px solid #ffffff15; color:#dfca9e; font:500 17px/1.5 Inter,sans-serif; }
 .memento-theme-heading span { flex-shrink:0; color:#879bb5; font:400 11px Inter,sans-serif; }
 .memento-theme-heading:first-child { margin-top:0; }
+    .memento-library { margin: 0 0 1rem; color: #cbb486; font-size: 0.875rem; }
+    .memento-library summary { cursor: pointer; }
+    .memento-library ul { list-style: disc; margin: 0.5rem 0 0 1.5rem; }
+    .memento-library a { display: inline-block; padding: 0.25rem 0; text-decoration: underline; text-underline-offset: 3px; }
+    .rite-paths { margin-bottom: 26px; padding: 18px; border: 1px solid #ffffff18; border-radius: 12px; background: #111d2d; }
+    .rite-paths h4 { color: #e1cc9e; font-weight: 600; }
+    .rite-paths p { margin: 4px 0 14px; font-size: 0.8rem; color: #a9b7ca; }
+    #ritePaths { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; }
+    .rite-path { padding: 12px; background: #0c1726; border-radius: 8px; }
+    .rite-path h5 { color: #e3e9f1; font-size: 0.875rem; min-height: 2.5em; }
+    .rite-path div { display: flex; gap: 8px; flex-wrap: wrap; }
+    .rite-path button { min-height: 44px; padding: 6px 10px; border: 1px solid #c7aa7240; border-radius: 8px; color: #d1b580; font-size: 0.75rem; }
+    .rite-path button:hover { background: #c7aa7220; }
 </style>
 </head>
 <body class="pave-subtil flex flex-col min-h-screen selection:bg-masonic-gold selection:text-black">
@@ -345,13 +358,18 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
               <i data-lucide="layers" class="w-5 h-5 text-masonic-gold"></i>
               Votre parcours de révision
             </h3>
-            <p class="text-sm text-gray-400 font-cormorant italic">Six thématiques pour approfondir vos connaissances, à votre rythme.</p>
+            <p class="text-sm text-gray-400 font-cormorant italic">Choisissez un rite ou un atelier pour réviser.</p>
           </div>
           <span class="text-xs font-mono text-masonic-gold bg-masonic-blue/40 px-3 py-1 rounded border border-masonic-gold/30">
-            6 ateliers · <span data-question-total></span> questions
+            <span data-category-total></span> ateliers · <span data-question-total></span> questions
           </span>
         </div>
 
+        <div class="rite-paths">
+          <h4>Réviser par rite</h4>
+          <p>Le classement suit les rites indiqués dans les sources. Les usages peuvent varier selon les loges.</p>
+          <div id="ritePaths"></div>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="categoriesGrid">
           <!-- Dynamique -->
         </div>
@@ -463,6 +481,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         </div>
 
         <div class="memento-tools">
+          <label for="mementoRite">Rite <select id="mementoRite" onchange="filterCatechism()"><option value="">Tous les rites et sources</option></select></label>
           <label for="mementoTheme">Explorer les thèmes <select id="mementoTheme" onchange="filterCatechism()"><option value="">Tous les thèmes</option></select></label>
           <label for="mementoSource">Affiner par source <select id="mementoSource" onchange="filterCatechism()"><option value="">Toutes les sources</option></select></label>
           <label for="mementoChapter">Chapitres du livret <select id="mementoChapter" onchange="filterCatechism()"><option value="">Tous les chapitres et sources</option><option value="1">1 · Leçon philosophique</option><option value="2">2 · Leçon pratique</option><option value="3">3 · Instruction au grade d’Apprenti</option></select></label>
@@ -470,6 +489,11 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
           <span id="mementoCount" role="status" aria-live="polite"></span>
         </div>
         <p class="memento-note">Synthèses des documents fournis. Les formulations et les usages peuvent varier selon les sources. Les références indiquent les pages des documents utilisés pour préparer les fiches.</p>
+
+        <details class="memento-library">
+          <summary>Documents sources (PDF)</summary>
+          <ul id="mementoDocuments"></ul>
+        </details>
 
         <div class="chapter-quizzes" aria-label="Quiz par chapitre du livret"><span>Réviser par chapitre</span><button onclick="startQuiz('chapter:1')">1 · Philosophie</button><button onclick="startQuiz('chapter:2')">2 · Pratique</button><button onclick="startQuiz('chapter:3')">3 · Instruction</button></div>
         <div id="catechismList" class="space-y-4">
@@ -1219,8 +1243,8 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         id: 73,
         cat: "officers",
         catName: "Officiers & Organisation",
-        q: "Au Rite Écossais Ancien et Accepté (REAA), auprès de quelle colonne les Apprentis reçoivent-ils leur salaire ?",
-        options: ["La Colonne Jakin (J:.)", "La Colonne Boaz (B:.)", "La Colonne du Milieu", "La Colonne d'Harmonie"],
+        q: "Quelles colonnes sont associées au salaire de l’Apprenti dans la comparaison entre le REAA et le Rite français ?",
+        options: ["Jakin au REAA et Boaz au Rite français", "Boaz au REAA et Jakin au Rite français", "Boaz dans les deux rites", "Jakin dans les deux rites"],
         answer: 1,
         explanation: "Au REAA, la colonne des Apprentis est la colonne B:. (Boaz), alors qu'au Rite Français elle est traditionnellement inversée.",
         source: "Livret de l'Apprenti Maçon"
@@ -4572,7 +4596,737 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
   }
 ]);
 
-    const MEMENTO_SOURCES = {"stars": {"name": "Comment allumer une étoile", "file": "12JDY Comment Allumer une étoile FM (1).pdf"}, "cat": {"name": "Catéchisme interprétatif", "file": "catechisme APP.pdf"}, "book": {"name": "Livret de l’apprenti", "file": "Livret de l'App M.pdf"}, "course": {"name": "Cours d’instruction · J. D. Yacor", "file": "JDY- Cours FM d'Instruction Complète.pdf"}};
+    QUIZ_DATA.push(...[
+  {
+    "id": 300,
+    "cat": "history",
+    "catName": "Histoire & traditions maçonniques",
+    "q": "Quel changement illustre le passage de la maçonnerie opérative à la maçonnerie spéculative ?",
+    "options": [
+      "Les outils sont réservés à la gestion des loges.",
+      "Les loges reprennent uniquement la formation des tailleurs de pierre.",
+      "Les outils du chantier deviennent des symboles de construction morale.",
+      "Les outils servent à distinguer les obédiences."
+    ],
+    "answer": 2,
+    "explanation": "La construction matérielle fournit des images au travail sur soi. La pierre à façonner devient une image de l’être humain.",
+    "source": "Mes débuts en franc-maçonnerie · Guide RAPMM · page PDF 54–55"
+  },
+  {
+    "id": 301,
+    "cat": "history",
+    "catName": "Histoire & traditions maçonniques",
+    "q": "Que marque l’année 1717 dans la chronologie du guide RAPMM ?",
+    "options": [
+      "La réunion de loges à Londres pour former une Grande Loge.",
+      "La publication des Constitutions d’Anderson.",
+      "La réunion des rites de Memphis et de Misraïm.",
+      "L’apparition des corporations médiévales."
+    ],
+    "answer": 0,
+    "explanation": "Le guide place la formation de la Grande Loge de Londres en 1717, puis la publication des Constitutions en 1723.",
+    "source": "Mes débuts en franc-maçonnerie · Guide RAPMM · page PDF 55"
+  },
+  {
+    "id": 302,
+    "cat": "history",
+    "catName": "Histoire & traditions maçonniques",
+    "q": "À quel texte le guide associe-t-il l’année 1723 ?",
+    "options": [
+      "Au Livre de l’Apprenti d’Oswald Wirth.",
+      "À La Symbolique maçonnique de Jules Boucher.",
+      "Aux Aperçus sur l’Initiation de René Guénon.",
+      "Aux Constitutions des Francs-Maçons de James Anderson."
+    ],
+    "answer": 3,
+    "explanation": "Selon le guide, les Constitutions d’Anderson ont contribué à la diffusion de la franc-maçonnerie moderne.",
+    "source": "Mes débuts en franc-maçonnerie · Guide RAPMM · page PDF 55"
+  },
+  {
+    "id": 303,
+    "cat": "history",
+    "catName": "Histoire & traditions maçonniques",
+    "q": "Quel ensemble le guide associe-t-il à Memphis-Misraïm ?",
+    "options": [
+      "La chevalerie, la restauration intérieure et le Rite Écossais Rectifié.",
+      "L’Égypte symbolique, l’hermétisme et la Kabbale.",
+      "Les degrés capitulaires, cryptiques et les ordres chevaleresques du Rite de York.",
+      "Le métier de tailleur de pierre et ses règles professionnelles."
+    ],
+    "answer": 1,
+    "explanation": "Le guide rattache Memphis-Misraïm à deux traditions, Memphis et Misraïm, et souligne la place qu’y occupent ces références symboliques.",
+    "source": "Mes débuts en franc-maçonnerie · Guide RAPMM · page PDF 29–30"
+  },
+  {
+    "id": 304,
+    "cat": "history",
+    "catName": "Histoire & traditions maçonniques",
+    "q": "Quel fondement le guide présente-t-il comme commun à plusieurs rites ?",
+    "options": [
+      "Un calendrier unique de cérémonies.",
+      "Les mêmes séquences de hauts grades.",
+      "Une seule autorité pour toutes les loges.",
+      "Les trois premiers grades symboliques."
+    ],
+    "answer": 3,
+    "explanation": "Le guide cite les trois grades symboliques, le travail en loge et le symbolisme du bâtisseur parmi les points communs.",
+    "source": "Mes débuts en franc-maçonnerie · Guide RAPMM · page PDF 30"
+  },
+  {
+    "id": 305,
+    "cat": "history",
+    "catName": "Histoire & traditions maçonniques",
+    "q": "Comment le guide décrit-il l’histoire maçonnique en Haïti ?",
+    "options": [
+      "Comme l’adoption d’un seul rite dans tout le pays.",
+      "Comme une histoire placée uniquement sous l’influence britannique.",
+      "Comme une rencontre entre traditions européennes, culture haïtienne et aspirations humanistes.",
+      "Comme le prolongement des corporations locales de tailleurs de pierre."
+    ],
+    "answer": 2,
+    "explanation": "Le guide insiste sur les échanges culturels et sur la diversité des rites et des structures en Haïti.",
+    "source": "Mes débuts en franc-maçonnerie · Guide RAPMM · page PDF 43"
+  },
+  {
+    "id": 306,
+    "cat": "practice",
+    "catName": "Le travail quotidien de l’Apprenti",
+    "q": "En loge, une intervention vous surprend. Quel usage du silence correspond à la méditation du guide ?",
+    "options": [
+      "Préparer sa réplique pendant que l’autre parle.",
+      "Écouter jusqu’au bout et chercher à comprendre avant de juger.",
+      "Attendre en gardant son premier jugement intact.",
+      "Reporter systématiquement tout échange."
+    ],
+    "answer": 1,
+    "explanation": "Dans la méditation, le silence crée un espace d’écoute. Il aide aussi à observer ses réactions avant de prendre la parole.",
+    "source": "Mes débuts en franc-maçonnerie · Guide RAPMM · page PDF 65"
+  },
+  {
+    "id": 307,
+    "cat": "practice",
+    "catName": "Le travail quotidien de l’Apprenti",
+    "q": "Un Apprenti reconnaît un défaut et s’efforce de le corriger malgré la difficulté. Quelle vertu met-il en pratique ?",
+    "options": [
+      "La Force.",
+      "La Beauté.",
+      "La Tolérance.",
+      "La Prudence."
+    ],
+    "answer": 0,
+    "explanation": "La méditation associe la Force au courage de corriger ses défauts et à la fidélité à ses principes dans l’épreuve.",
+    "source": "Mes débuts en franc-maçonnerie · Guide RAPMM · page PDF 66"
+  },
+  {
+    "id": 308,
+    "cat": "practice",
+    "catName": "Le travail quotidien de l’Apprenti",
+    "q": "Selon la méditation sur les trois vertus, quelle attitude exprime la Beauté ?",
+    "options": [
+      "S’en tenir à une règle par courage.",
+      "Prendre le temps de peser les raisons d’une décision.",
+      "Choisir des paroles et des actes qui apaisent un désaccord.",
+      "Recenser les défauts que l’on veut corriger."
+    ],
+    "answer": 2,
+    "explanation": "La Beauté se manifeste dans l’harmonie des paroles, le caractère constructif des actes et l’équilibre apporté autour de soi.",
+    "source": "Mes débuts en franc-maçonnerie · Guide RAPMM · page PDF 66"
+  },
+  {
+    "id": 309,
+    "cat": "practice",
+    "catName": "Le travail quotidien de l’Apprenti",
+    "q": "Quelle question relève de l’exercice du soir proposé à l’Apprenti ?",
+    "options": [
+      "Mes paroles ont-elles construit ou détruit ?",
+      "Ai-je mémorisé l’ordre des officiers ?",
+      "Combien de symboles ai-je appris ?",
+      "Puis-je réciter les dates des grandes loges ?"
+    ],
+    "answer": 0,
+    "explanation": "Le guide propose d’examiner les effets de ses paroles, la maîtrise de ses passions et le respect de la dignité des autres.",
+    "source": "Mes débuts en franc-maçonnerie · Guide RAPMM · page PDF 67"
+  },
+  {
+    "id": 310,
+    "cat": "practice",
+    "catName": "Le travail quotidien de l’Apprenti",
+    "q": "Lorsqu’un premier succès vous donne l’impression de maîtriser un sujet, quelle attitude traduit l’humilité décrite dans le guide ?",
+    "options": [
+      "Se tenir à ce que l’on connaît déjà.",
+      "Éviter de soumettre son avis à la discussion.",
+      "Accumuler des références pour impressionner les autres.",
+      "Reconnaître ce qu’il reste à comprendre et poursuivre son apprentissage."
+    ],
+    "answer": 3,
+    "explanation": "La méditation sur l’humilité invite à reconnaître que l’on a encore à apprendre, y compris après un progrès.",
+    "source": "Mes débuts en franc-maçonnerie · Guide RAPMM · page PDF 67"
+  },
+  {
+    "id": 311,
+    "cat": "practice",
+    "catName": "Le travail quotidien de l’Apprenti",
+    "q": "Quelle attitude le petit mémo associe-t-il à la mise en pratique des enseignements ?",
+    "options": [
+      "La curiosité.",
+      "La sagesse.",
+      "L’humilité.",
+      "La vigilance."
+    ],
+    "answer": 1,
+    "explanation": "Le petit mémo relie la curiosité à l’apprentissage, l’humilité à la compréhension et la sagesse à l’application.",
+    "source": "Mes débuts en franc-maçonnerie · Guide RAPMM · page PDF 70"
+  },
+  {
+    "id": 312,
+    "cat": "elements",
+    "catName": "Mot de l’Apprenti & quatre éléments",
+    "q": "Quelles lettres Yacor donne-t-il pour l’écriture du mot sacré en hébreu ?",
+    "options": [
+      "Beth, Aleph, Zain.",
+      "Ghimel, Ayin, Zain.",
+      "Beth, Ayin, Shin.",
+      "Beth, Ayin, Zain."
+    ],
+    "answer": 3,
+    "explanation": "La première page présente la suite Beth, Ayin, Zain à côté de la forme BOOZ.",
+    "source": "Le Mot de l’Apprenti et les quatre éléments · J. D. Yacor · page PDF 1"
+  },
+  {
+    "id": 313,
+    "cat": "elements",
+    "catName": "Mot de l’Apprenti & quatre éléments",
+    "q": "Quelle figure Yacor associe-t-il à la terre ?",
+    "options": [
+      "Oholiab.",
+      "Ozias.",
+      "Bethel.",
+      "Zorobabel."
+    ],
+    "answer": 2,
+    "explanation": "Le tableau associe Bethel à la terre et mentionne Betsaleel dans la même ligne.",
+    "source": "Le Mot de l’Apprenti et les quatre éléments · J. D. Yacor · page PDF 1"
+  },
+  {
+    "id": 314,
+    "cat": "elements",
+    "catName": "Mot de l’Apprenti & quatre éléments",
+    "q": "À quel élément Oholiab est-il associé dans le tableau de Yacor ?",
+    "options": [
+      "L’air.",
+      "L’eau.",
+      "La terre.",
+      "Le feu."
+    ],
+    "answer": 1,
+    "explanation": "Dans le tableau, Oholiab correspond à l’eau, que l’auteur rattache aux questions relationnelles.",
+    "source": "Le Mot de l’Apprenti et les quatre éléments · J. D. Yacor · page PDF 1"
+  },
+  {
+    "id": 315,
+    "cat": "elements",
+    "catName": "Mot de l’Apprenti & quatre éléments",
+    "q": "Quel élément le tableau de Yacor place-t-il aux côtés d’Ozias et d’Azaria ?",
+    "options": [
+      "Le feu.",
+      "La terre.",
+      "L’eau.",
+      "L’air."
+    ],
+    "answer": 0,
+    "explanation": "Ozias et Azaria figurent sur la ligne du feu.",
+    "source": "Le Mot de l’Apprenti et les quatre éléments · J. D. Yacor · page PDF 1"
+  },
+  {
+    "id": 316,
+    "cat": "elements",
+    "catName": "Mot de l’Apprenti & quatre éléments",
+    "q": "Quel nom le tableau de Yacor associe-t-il à l’air ?",
+    "options": [
+      "Betsaleel.",
+      "Oholiab.",
+      "Zorobabel.",
+      "Ozias."
+    ],
+    "answer": 2,
+    "explanation": "Le tableau réserve la ligne de l’air à Zorobabel.",
+    "source": "Le Mot de l’Apprenti et les quatre éléments · J. D. Yacor · page PDF 1"
+  },
+  {
+    "id": 317,
+    "cat": "elements",
+    "catName": "Mot de l’Apprenti & quatre éléments",
+    "q": "Dans le récit de Béthel cité par Yacor, que fait Jacob de la pierre qui lui a servi de chevet ?",
+    "options": [
+      "Il la dresse comme monument et verse de l’huile dessus.",
+      "Il l’utilise pour sceller un puits.",
+      "Il la donne à Betsaleel pour le sanctuaire.",
+      "Il la place comme pierre principale du Temple."
+    ],
+    "answer": 0,
+    "explanation": "Le récit cité de Genèse 28, 16–19 relie la pierre dressée et le lieu auquel Jacob donne le nom de Béthel.",
+    "source": "Le Mot de l’Apprenti et les quatre éléments · J. D. Yacor · page PDF 2"
+  },
+  {
+    "id": 318,
+    "cat": "elements",
+    "catName": "Mot de l’Apprenti & quatre éléments",
+    "q": "Quel rôle tient Oholiab dans les extraits bibliques présentés par Yacor ?",
+    "options": [
+      "Il succède à Amatsia en Juda.",
+      "Il nomme Béthel après un songe.",
+      "Il pose la pierre principale dans la vision de Zacharie.",
+      "Il aide Betsaleel à réaliser les ouvrages du sanctuaire."
+    ],
+    "answer": 3,
+    "explanation": "Les extraits présentent Oholiab comme l’assistant de Betsaleel et mentionnent les ouvrages liés à la tente d’assignation.",
+    "source": "Le Mot de l’Apprenti et les quatre éléments · J. D. Yacor · page PDF 2–3"
+  },
+  {
+    "id": 319,
+    "cat": "elements",
+    "catName": "Mot de l’Apprenti & quatre éléments",
+    "q": "Quel âge avait Ozias lorsqu’il est devenu roi, d’après le passage cité par Yacor ?",
+    "options": [
+      "Douze ans.",
+      "Seize ans.",
+      "Vingt ans.",
+      "Trente ans."
+    ],
+    "answer": 1,
+    "explanation": "Dans 2 Chroniques 26, 1–5, Ozias succède à son père Amatsia à seize ans.",
+    "source": "Le Mot de l’Apprenti et les quatre éléments · J. D. Yacor · page PDF 3"
+  },
+  {
+    "id": 320,
+    "cat": "elements",
+    "catName": "Mot de l’Apprenti & quatre éléments",
+    "q": "Dans le passage de Zacharie cité par Yacor, quel outil voit-on dans la main de Zorobabel ?",
+    "options": [
+      "Une truelle.",
+      "Un compas.",
+      "Un maillet.",
+      "Un niveau."
+    ],
+    "answer": 3,
+    "explanation": "Le passage évoque la joie de ceux qui verront le niveau dans sa main, après avoir méprisé les modestes débuts du chantier.",
+    "source": "Le Mot de l’Apprenti et les quatre éléments · J. D. Yacor · page PDF 3–4"
+  }
+]);
+
+    QUIZ_DATA.push(...[
+  {
+    "id": 321,
+    "cat": "tools",
+    "catName": "Outils, Décors & Symboles",
+    "q": "Dans la planche sur le tablier, de quoi le tablier des tailleurs de pierre protégeait-il ?",
+    "options": [
+      "De la fumée des cierges.",
+      "De la poussière et des éclats de taille.",
+      "De l’humidité des pierres uniquement.",
+      "Des frottements de la corde."
+    ],
+    "answer": 1,
+    "explanation": "Le tablier de peau était un vêtement de protection sur le chantier. La planche s’appuie sur cet usage pour éclairer le symbole du travail.",
+    "source": "Le tablier de l’Apprenti · JePense.org · page PDF 1"
+  },
+  {
+    "id": 322,
+    "cat": "tools",
+    "catName": "Outils, Décors & Symboles",
+    "q": "Quelle matière la planche présente-t-elle comme traditionnelle pour le tablier de l’Apprenti ?",
+    "options": [
+      "Le lin.",
+      "La laine tissée.",
+      "La toile de chanvre.",
+      "La peau d’agneau."
+    ],
+    "answer": 3,
+    "explanation": "La planche associe l’agneau à la pureté et au renouveau.",
+    "source": "Le tablier de l’Apprenti · JePense.org · page PDF 1"
+  },
+  {
+    "id": 323,
+    "cat": "tools",
+    "catName": "Outils, Décors & Symboles",
+    "q": "Comment la planche interprète-t-elle la géométrie du tablier ?",
+    "options": [
+      "La bavette triangulaire figure l’esprit et le carré long figure la matière.",
+      "La bavette figure la matière et le carré long figure l’esprit.",
+      "Le carré long figure les quatre voyages et la bavette le silence.",
+      "La bavette figure l’Orient et le carré long l’Occident."
+    ],
+    "answer": 0,
+    "explanation": "La planche associe le triangle et le carré aux nombres trois et quatre, dont la somme donne sept.",
+    "source": "Le tablier de l’Apprenti · JePense.org · page PDF 2"
+  },
+  {
+    "id": 324,
+    "cat": "tools",
+    "catName": "Outils, Décors & Symboles",
+    "q": "Quel autre symbole la planche rapproche-t-elle de la silhouette du tablier ?",
+    "options": [
+      "L’étoile flamboyante.",
+      "Le pavé mosaïque.",
+      "La pierre cubique à pointe.",
+      "Le fil à plomb."
+    ],
+    "answer": 2,
+    "explanation": "La bavette triangulaire qui surmonte le tablier évoque visuellement la pointe au-dessus d’un bloc de pierre.",
+    "source": "Le tablier de l’Apprenti · JePense.org · page PDF 2"
+  },
+  {
+    "id": 325,
+    "cat": "tools",
+    "catName": "Outils, Décors & Symboles",
+    "q": "Selon la planche, pourquoi le tablier commun peut-il symboliser l’égalité ?",
+    "options": [
+      "Il indique que tous remplissent la même fonction.",
+      "Il dispense chacun de choisir ses propres efforts.",
+      "Il marque un avancement identique pour tous.",
+      "Il rappelle une même condition de personnes perfectibles, quel que soit le grade atteint."
+    ],
+    "answer": 3,
+    "explanation": "Tous les francs-maçons portent ou ont porté le tablier de l’Apprenti. La planche y lit une expérience commune.",
+    "source": "Le tablier de l’Apprenti · JePense.org · page PDF 3"
+  },
+  {
+    "id": 326,
+    "cat": "tools",
+    "catName": "Outils, Décors & Symboles",
+    "q": "Quelle différence fait la planche entre l’assemblage en pierres brutes et celui en pierres de taille ?",
+    "options": [
+      "Les pierres brutes sont toutes identiques.",
+      "On choisit comment ajuster chaque pierre brute, tandis que la taille prépare la pierre à l’assemblage.",
+      "Les pierres de taille sont forcément isolées.",
+      "Les deux méthodes laissent chaque pierre dans son état naturel."
+    ],
+    "answer": 1,
+    "explanation": "La planche oppose l’ajustement de pierres irrégulières au dressage d’une pierre pour faciliter son assemblage.",
+    "source": "La Pierre Brute · page PDF 2–3"
+  },
+  {
+    "id": 327,
+    "cat": "tools",
+    "catName": "Outils, Décors & Symboles",
+    "q": "Dans le récit de Deucalion et Pyrrha évoqué par la planche, que deviennent les pierres jetées derrière eux ?",
+    "options": [
+      "Des colonnes.",
+      "Des étoiles.",
+      "Des êtres humains.",
+      "Des grains de sel."
+    ],
+    "answer": 2,
+    "explanation": "La planche mobilise ce récit pour illustrer la pierre comme image de l’origine de l’être humain.",
+    "source": "La Pierre Brute · page PDF 4"
+  },
+  {
+    "id": 328,
+    "cat": "tools",
+    "catName": "Outils, Décors & Symboles",
+    "q": "Quel détail la planche relève-t-elle dans le récit de construction du Temple de Salomon ?",
+    "options": [
+      "On n’entend sur le chantier ni marteau ni instrument de fer.",
+      "Le ciseau devait être remis à chaque ouvrier.",
+      "Toute pierre devait être taillée devant l’autel.",
+      "Le chantier était éclairé par sept feux."
+    ],
+    "answer": 0,
+    "explanation": "La planche renvoie à 1 Rois 6, 7. Elle rapproche ce silence de la règle sur les pierres d’autel dans Exode 20, 25.",
+    "source": "La Pierre Brute · page PDF 6–7"
+  },
+  {
+    "id": 329,
+    "cat": "occult",
+    "catName": "Correspondances & Angéologie",
+    "q": "Quelle place la pierre brute occupe-t-elle dans la lecture alchimique proposée par la planche ?",
+    "options": [
+      "Celle du résultat achevé du Grand Œuvre.",
+      "Celle de la matière première sur laquelle s’exerce le travail.",
+      "Celle de l’outil de mesure du chantier.",
+      "Celle du métal produit à la fin du travail."
+    ],
+    "answer": 1,
+    "explanation": "La planche l’appelle materia prima et relie le Grand Œuvre à la transformation de l’alchimiste.",
+    "source": "La Pierre Brute · page PDF 7"
+  },
+  {
+    "id": 330,
+    "cat": "reflection",
+    "catName": "Cabinet & Épreuves",
+    "q": "Quelle image Moncher associe-t-il au besoin d’être guidé pendant le voyage de l’Air ?",
+    "options": [
+      "L’âge adulte, où les pas deviennent plus assurés.",
+      "La vie du bâtisseur qui dirige le chantier.",
+      "L’enfance, où l’on avance avec l’appui des aînés.",
+      "La vieillesse, où l’on transmet son expérience."
+    ],
+    "answer": 2,
+    "explanation": "Moncher rapproche l’Air des premiers pas de l’enfance, lorsque l’appui bienveillant des aînés permet de progresser.",
+    "source": "Les voyages mystiques du néophyte · Osno Moncher · page PDF 3"
+  },
+  {
+    "id": 331,
+    "cat": "reflection",
+    "catName": "Cabinet & Épreuves",
+    "q": "Que met à l’épreuve la liberté associée à l’Air chez Moncher ?",
+    "options": [
+      "La responsabilité de ses choix et de son engagement.",
+      "La connaissance des grades.",
+      "La capacité à se passer de toute aide.",
+      "La maîtrise des formules de reconnaissance."
+    ],
+    "answer": 0,
+    "explanation": "Le mouvement de l’Air bouscule les idées figées et invite le néophyte à assumer ses choix.",
+    "source": "Les voyages mystiques du néophyte · Osno Moncher · page PDF 3"
+  },
+  {
+    "id": 332,
+    "cat": "reflection",
+    "catName": "Cabinet & Épreuves",
+    "q": "Contre quels comportements le voyage de l’Eau met-il en garde selon Moncher ?",
+    "options": [
+      "L’écoute et la patience.",
+      "La prudence et la persévérance.",
+      "L’impulsivité et l’inconstance.",
+      "La curiosité et la modestie."
+    ],
+    "answer": 2,
+    "explanation": "L’Eau est associée à une maturation progressive et à l’humilité.",
+    "source": "Les voyages mystiques du néophyte · Osno Moncher · page PDF 4"
+  },
+  {
+    "id": 333,
+    "cat": "reflection",
+    "catName": "Cabinet & Épreuves",
+    "q": "À quelle période de la vie l’auteur compare-t-il le voyage de l’Eau dans le passage qui lui est consacré ?",
+    "options": [
+      "L’enfance.",
+      "L’adolescence.",
+      "La vieillesse.",
+      "L’âge adulte."
+    ],
+    "answer": 3,
+    "explanation": "Le passage sur l’Eau évoque des pas plus assurés, après avoir appris à marcher dans le voyage précédent.",
+    "source": "Les voyages mystiques du néophyte · Osno Moncher · page PDF 4"
+  },
+  {
+    "id": 334,
+    "cat": "reflection",
+    "catName": "Cabinet & Épreuves",
+    "q": "Chez Moncher, que met à l’épreuve le Feu, même si le dernier trajet paraît sans obstacles ?",
+    "options": [
+      "La mémoire des mots rituels.",
+      "L’ardeur au travail et le sens de l’effort.",
+      "La faculté de rester immobile.",
+      "La maîtrise de l’orientation du temple."
+    ],
+    "answer": 1,
+    "explanation": "Le Feu invite à se confronter à ses passions et à prolonger l’effort engagé pendant les étapes précédentes.",
+    "source": "Les voyages mystiques du néophyte · Osno Moncher · page PDF 4–5"
+  },
+  {
+    "id": 335,
+    "cat": "history",
+    "catName": "Histoire & traditions maçonniques",
+    "q": "Quelle manière de préparer l’avenir Wirth associe-t-il au double visage de Janus ?",
+    "options": [
+      "Protéger chaque coutume de tout changement.",
+      "Se limiter à l’étude des rites anciens.",
+      "Tirer les leçons du passé tout en regardant vers l’avenir.",
+      "Fixer une règle différente pour chaque génération."
+    ],
+    "answer": 2,
+    "explanation": "Wirth rapproche Janus de Saint-Jean pour illustrer la continuité entre mémoire historique et progrès.",
+    "source": "Le Livre de l’Apprenti · Oswald Wirth · page PDF 3"
+  },
+  {
+    "id": 336,
+    "cat": "history",
+    "catName": "Histoire & traditions maçonniques",
+    "q": "Dans le récit de Wirth, à quelle figure l’histoire des débuts du Droit humain est-elle liée ?",
+    "options": [
+      "Maria Deraismes.",
+      "Louise Michel.",
+      "Olympe de Gouges.",
+      "George Sand."
+    ],
+    "answer": 0,
+    "explanation": "Wirth évoque sa réception au Pecq en 1882, puis les initiations qu’elle conduit en 1893 dans le récit des débuts du Droit humain.",
+    "source": "Le Livre de l’Apprenti · Oswald Wirth · page PDF 26"
+  },
+  {
+    "id": 337,
+    "cat": "occult",
+    "catName": "Correspondances & Angéologie",
+    "q": "Quel emblème Wirth rapproche-t-il de l’idée de l’« Un-Tout » ?",
+    "options": [
+      "Les deux colonnes du temple.",
+      "Le serpent qui se mord la queue, l’Ouroboros.",
+      "Le maillet au-dessus du ciseau.",
+      "La lune croissante."
+    ],
+    "answer": 1,
+    "explanation": "Wirth présente la forme circulaire du serpent comme une image de la totalité.",
+    "source": "Le Livre de l’Apprenti · Oswald Wirth · page PDF 50"
+  },
+  {
+    "id": 338,
+    "cat": "theurgy",
+    "catName": "Allumage des Étoiles & Théurgie",
+    "q": "Quand Yacor propose-t-il d’encenser les étoiles si un encensoir est disponible ?",
+    "options": [
+      "Uniquement à l’ouverture du triangle.",
+      "Seulement après l’extinction.",
+      "Uniquement avant de ranger l’encensoir.",
+      "Avant l’allumage, puis de nouveau après dans le cas d’une étoile seule."
+    ],
+    "answer": 3,
+    "explanation": "L’encensement apparaît en amont. La page suivante le mentionne à nouveau après l’allumage dans le cas d’une seule étoile.",
+    "source": "Comment allumer une étoile · page PDF 1–2"
+  },
+  {
+    "id": 339,
+    "cat": "theurgy",
+    "catName": "Allumage des Étoiles & Théurgie",
+    "q": "Dans le matériel décrit par le cours de Yacor, à quel élément l’encens correspond-il ?",
+    "options": [
+      "L’air.",
+      "Le feu.",
+      "L’eau.",
+      "La terre."
+    ],
+    "answer": 0,
+    "explanation": "Le cours distingue la fonction symbolique de l’encens, associé à l’air, de celle de la flamme.",
+    "source": "Cours d’instruction · J. D. Yacor · page PDF 72–73"
+  }
+]);
+
+    QUIZ_DATA.push(...[
+  {
+    "id": 340,
+    "cat": "catechism",
+    "catName": "Catéchisme & Tuilage",
+    "q": "Dans le vocabulaire de Pierrot, quel terme désigne la personne qui est en train de passer les épreuves ?",
+    "options": [
+      "Le postulant.",
+      "Le néophyte.",
+      "L’Apprenti.",
+      "Le profane."
+    ],
+    "answer": 1,
+    "explanation": "Le cahier distingue le postulant qui a demandé son admission, le néophyte qui passe les épreuves et l’Apprenti qui a reçu la Lumière.",
+    "source": "Du néophyte à l’Apprenti · Djeph Pierrot · page PDF 6"
+  },
+  {
+    "id": 341,
+    "cat": "occult",
+    "catName": "Correspondances & Angéologie",
+    "q": "Dans le Tétraktys présenté par Pierrot, à quelle somme aboutissent les quatre premiers nombres ?",
+    "options": [
+      "Sept.",
+      "Neuf.",
+      "Douze.",
+      "Dix."
+    ],
+    "answer": 3,
+    "explanation": "Le Tétraktys réunit 1, 2, 3 et 4. Pierrot leur associe respectivement le feu, l’air, l’eau et la terre.",
+    "source": "Du néophyte à l’Apprenti · Djeph Pierrot · page PDF 8"
+  },
+  {
+    "id": 342,
+    "cat": "reflection",
+    "catName": "Cabinet & Épreuves",
+    "q": "À quoi Pierrot compare-t-il le V.I.T.R.I.O.L. dans son image de la chenille et du papillon ?",
+    "options": [
+      "Au cocon dans lequel s’opère la transformation.",
+      "Au vol du papillon après sa sortie.",
+      "À la soie détachée du cocon.",
+      "Aux ailes déjà formées."
+    ],
+    "answer": 0,
+    "explanation": "Le cocon représente le travail intérieur sur soi qui précède l’émergence du papillon, image de l’initié.",
+    "source": "Du néophyte à l’Apprenti · Djeph Pierrot · page PDF 35–36"
+  },
+  {
+    "id": 343,
+    "cat": "catechism",
+    "catName": "Catéchisme & Tuilage",
+    "q": "À quoi sert le signe ∴ dans « G∴ O∴ D∴ F∴ », exemple donné par Pierrot ?",
+    "options": [
+      "À dater la lettre.",
+      "À numéroter les grades.",
+      "À ponctuer les lettres de l’abréviation.",
+      "À indiquer le nombre de signataires."
+    ],
+    "answer": 2,
+    "explanation": "Le signe à trois points accompagne les lettres abrégées. Dans cet exemple, elles désignent le Grand Orient de France.",
+    "source": "Du néophyte à l’Apprenti · Djeph Pierrot · page PDF 36"
+  }
+]);
+
+    const MEMENTO_SOURCES = {
+  "stars": {
+    "name": "Comment allumer une étoile",
+    "file": "12JDY Comment Allumer une étoile FM (1).pdf",
+    "url": "documents/12JDY Comment Allumer une étoile FM (1).pdf"
+  },
+  "cat": {
+    "name": "Catéchisme interprétatif",
+    "file": "catechisme APP.pdf",
+    "url": "documents/catechisme APP.pdf"
+  },
+  "book": {
+    "name": "Livret de l’apprenti",
+    "file": "Livret de l'App M.pdf",
+    "url": "documents/Livret de l'App M.pdf"
+  },
+  "course": {
+    "name": "Cours d’instruction · J. D. Yacor",
+    "file": "JDY- Cours FM d'Instruction Complète.pdf",
+    "url": "documents/JDY- Cours FM d'Instruction Complète.pdf"
+  },
+  "rapmm": {
+    "name": "Mes débuts en franc-maçonnerie · Guide RAPMM",
+    "file": "RAPMM APP TKM.pdf",
+    "url": "documents/RAPMM APP TKM.pdf"
+  },
+  "mot": {
+    "name": "Le Mot de l’Apprenti et les quatre éléments · J. D. Yacor",
+    "file": "15JDY Le Mot de l’Apprenti et les 4 éléments.pdf",
+    "url": "documents/15JDY Le Mot de l’Apprenti et les 4 éléments.pdf"
+  },
+  "stone": {
+    "name": "La Pierre Brute",
+    "file": "La Pierre Brute 2.pdf",
+    "url": "documents/La Pierre Brute 2.pdf"
+  },
+  "apron": {
+    "name": "Le tablier de l’Apprenti · JePense.org",
+    "file": "Le tablier de l’apprenti planche maçonnique.pdf",
+    "url": "documents/Le tablier de l’apprenti planche maçonnique.pdf"
+  },
+  "wirth": {
+    "name": "Le Livre de l’Apprenti · Oswald Wirth",
+    "file": "Le_livre_de_l'apprenti[1].pdf",
+    "url": "documents/Le_livre_de_l'apprenti[1].pdf"
+  },
+  "shortcat": {
+    "name": "Catéchisme de l’Apprenti · 9 pages",
+    "file": "catechisme apprenti.pdf",
+    "url": "documents/catechisme apprenti.pdf"
+  },
+  "journeys": {
+    "name": "Les voyages mystiques du néophyte · Osno Moncher",
+    "file": "les Voyages mystiques du néophyte en Loge pour son initiation par Vénérable Osno Moncher.pdf",
+    "url": "documents/les Voyages mystiques du néophyte en Loge pour son initiation par Vénérable Osno Moncher.pdf"
+  },
+  "neophyte": {
+    "name": "Du néophyte à l’Apprenti · Djeph Pierrot",
+    "file": "Du Neophyte a L’apprenti.pdf",
+    "url": "documents/Du Neophyte a L’apprenti.pdf"
+  }
+};
     const CATECHISM_ITEMS = [
   {
     "title": "La philosophie maçonnique",
@@ -4737,8 +5491,8 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
   {
     "title": "La Franc-Maçonnerie : lien et définition",
     "category": "Catéchisme & reconnaissance",
-    "source": "cat",
-    "pages": [],
+    "source": "shortcat",
+    "pages": [1],
     "qa": "D. Quel est le lien qui nous unit ?\nR. La Franc-Maçonnerie.\n\nD. Qu'est-ce que la Franc-Maçonnerie ?\nR. C'est une alliance universelle d'hommes éclairés, unis pour travailler en commun au perfectionnement intellectuel et moral de l'humanité.\n\nD. La Franc-Maçonnerie est-elle une religion ?\nR. Ce n'est pas une religion dans le sens étroit du mot. Mais, mieux que toute autre institution, elle a pour effet de relier les hommes entre eux ; c'est par ce fait une religion (de religare, relier) dans le sens le plus large et le plus élevé du terme."
   },
   {
@@ -5519,6 +6273,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     "chapters": [
       1
     ],
+    "rites": ["reaa", "york"],
     "qa": "La batterie\nREAA : trois coups lents et distincts.\nRite d’York : trois coups rapides.\n\nL’acclamation écossaise\nHOUZZAI, HOUZZAI, HOUZZAI, prononcé Houzzé.\n\nL’acclamation du rite d’York\nHOUZZAI, HOUZZAI, SAMPER HOUZZAI.\n\nLa posture\nDebout, pieds en équerre, bras gauche le long du corps, bras droit horizontal devant soi et pouce écarté en équerre.\n\nAutre formule de l’organisation des travaux\nVivat, vivat, semper vivat. Les formes sont distinguées selon le passage et le rite étudiés."
   },
   {
@@ -5619,11 +6374,269 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       2
     ],
     "qa": "Les trois coups\nPremier coup : Atma.\nDeuxième coup : Buddhi.\nTroisième coup : Manas.\n\nAvant les trois pas\nAbraham, Isaac, Jacob, au nom de toutes les cérémonies mystiques et religieuses qui ont été célébrées dans ce temple, je viens chercher ma délivrance.\n\nLes trois pas\nDieu d’Abraham.\nDieu d’Isaac.\nDieu de Jacob.\n\nEn prenant place\nAccompagnez-moi Seigneur pour que je prenne place parmi mes frères : ABRAHAM, ISAAC, JACOB."
+  },
+  {
+    "title": "Des bâtisseurs à la franc-maçonnerie moderne",
+    "category": "Histoire & traditions maçonniques",
+    "source": "rapmm",
+    "pages": [
+      54,
+      55
+    ],
+    "qa": "Les outils du métier deviennent des symboles de formation du caractère.\n\nLe guide situe la formation de la Grande Loge de Londres en 1717 et la publication des Constitutions d’Anderson en 1723."
+  },
+  {
+    "title": "Memphis-Misraïm et la diversité des rites",
+    "rites": ["rapmm"],
+    "category": "Histoire & traditions maçonniques",
+    "source": "rapmm",
+    "pages": [
+      29,
+      30
+    ],
+    "qa": "Le guide rattache Memphis-Misraïm à deux traditions, Memphis et Misraïm. Il y souligne l’Égypte symbolique, l’hermétisme et la Kabbale.\n\nParmi les fondements partagés par les rites, il cite les trois grades symboliques, le travail en loge et la transmission initiatique."
+  },
+  {
+    "title": "La franc-maçonnerie en Haïti",
+    "category": "Histoire & traditions maçonniques",
+    "source": "rapmm",
+    "pages": [
+      42,
+      43
+    ],
+    "qa": "Le guide décrit une histoire où les traditions européennes rencontrent la culture haïtienne et des aspirations philosophiques et humanistes. Il évoque la diversité des rites et la participation des loges à la vie intellectuelle, sociale et fraternelle du pays."
+  },
+  {
+    "title": "Le silence et les trois vertus en situation",
+    "category": "Le travail quotidien de l’Apprenti",
+    "source": "rapmm",
+    "pages": [
+      65,
+      66
+    ],
+    "qa": "Silence. Écouter avant de répondre et chercher à comprendre avant de juger.\n\nSagesse. Peser les raisons d’une décision.\nForce. Corriger un défaut et tenir ses principes dans la difficulté.\nBeauté. Préserver l’harmonie par ses paroles et ses actes."
+  },
+  {
+    "title": "Revenir sur sa journée",
+    "category": "Le travail quotidien de l’Apprenti",
+    "source": "rapmm",
+    "pages": [
+      67,
+      70
+    ],
+    "qa": "Le soir, examiner l’effet de ses paroles, la maîtrise de ses réactions et le respect de la dignité des autres. Réfléchir à l’acte qui a fait progresser son travail intérieur.\n\nLe petit mémo invite à apprendre avec curiosité, à comprendre avec humilité et à appliquer avec sagesse."
+  },
+  {
+    "title": "Le Mot de l’Apprenti et ses correspondances",
+    "category": "Mot de l’Apprenti & quatre éléments",
+    "source": "mot",
+    "pages": [
+      1,
+      2
+    ],
+    "qa": "Yacor donne la forme BOOZ et les lettres Beth, Ayin et Zain.\n\nTerre · Bethel, avec Betsaleel dans la même ligne.\nEau · Oholiab.\nFeu · Ozias ou Azaria.\nAir · Zorobabel.\n\nCes correspondances sont celles du tableau de Yacor."
+  },
+  {
+    "title": "Béthel, Betsaleel et Oholiab",
+    "category": "Mot de l’Apprenti & quatre éléments",
+    "source": "mot",
+    "pages": [
+      2,
+      3
+    ],
+    "qa": "À Béthel, Jacob dresse la pierre de son chevet et verse de l’huile dessus (Genèse 28, 16–19).\n\nBetsaleel est choisi pour les ouvrages du sanctuaire et Oholiab lui est donné pour aide. Les deux extraits figurent en Exode 31, 1–8."
+  },
+  {
+    "title": "Ozias et Zorobabel",
+    "category": "Mot de l’Apprenti & quatre éléments",
+    "source": "mot",
+    "pages": [
+      3,
+      4
+    ],
+    "qa": "Ozias succède à son père Amatsia à seize ans dans 2 Chroniques 26, 1–5.\n\nDans le passage de Zacharie 4 cité par Yacor, Zorobabel pose la pierre principale et tient le niveau. L’image souligne aussi la valeur des commencements modestes."
+  },
+  {
+    "title": "Lire la matière et la forme du tablier",
+    "category": "Décors & insignes",
+    "source": "apron",
+    "pages": [
+      1,
+      2,
+      3
+    ],
+    "qa": "Le tablier de peau protégeait des éclats du chantier. La planche associe la peau d’agneau au renouveau.\n\nLe triangle de la bavette représente l’esprit et le carré long la matière. Leur silhouette rappelle la pierre cubique à pointe. Le tablier commun rappelle que chacun continue d’apprendre."
+  },
+  {
+    "title": "De la pierre du chantier à la matière première",
+    "category": "Outils du bâtisseur",
+    "source": "stone",
+    "pages": [
+      2,
+      3,
+      6,
+      7
+    ],
+    "qa": "La pierre brute s’ajuste par le choix de sa place. La pierre de taille est dressée pour s’assembler.\n\nLa planche présente aussi une lecture alchimique, où la pierre brute est la matière première du travail. Elle rapproche le silence du chantier de Salomon (1 Rois 6, 7) de la prescription sur les pierres d’autel (Exode 20, 25)."
+  },
+  {
+    "title": "La pierre dans le récit de Deucalion et Pyrrha",
+    "category": "Outils du bâtisseur",
+    "source": "stone",
+    "pages": [
+      4
+    ],
+    "qa": "Dans le récit évoqué par la planche, les pierres lancées derrière Deucalion et Pyrrha deviennent des êtres humains. Cette image donne à la pierre un rôle dans le récit de l’origine humaine."
+  },
+  {
+    "title": "L’Air et les premiers pas chez Moncher",
+    "category": "Initiation & marche",
+    "source": "journeys",
+    "pages": [
+      3
+    ],
+    "qa": "L’Air bouscule les idées figées. L’image de l’enfance souligne le besoin d’un appui bienveillant et l’apprentissage de la responsabilité."
+  },
+  {
+    "title": "Eau et Feu dans la lecture de Moncher",
+    "category": "Initiation & marche",
+    "source": "journeys",
+    "pages": [
+      4,
+      5
+    ],
+    "qa": "Dans le passage consacré à l’Eau, Moncher évoque l’assurance de l’âge adulte et la maturation par l’humilité. Le Feu demande de regarder ses passions en face et de persévérer dans l’effort."
+  },
+  {
+    "title": "Janus et Maria Deraismes chez Wirth",
+    "category": "Histoire & traditions maçonniques",
+    "source": "wirth",
+    "pages": [
+      3,
+      26
+    ],
+    "qa": "Wirth lit dans les deux visages de Janus une invitation à considérer le passé pour préparer l’avenir.\n\nSon récit du Droit humain passe par la réception de Maria Deraismes au Pecq en 1882 et par les initiations qu’elle conduit en 1893."
+  },
+  {
+    "title": "L’Ouroboros et l’Un-Tout",
+    "category": "Éléments & alchimie",
+    "source": "wirth",
+    "pages": [
+      50
+    ],
+    "qa": "Wirth prend pour image de l’Un-Tout le serpent qui se mord la queue. La figure circulaire exprime la totalité, que l’auteur présente comme hors de portée de notre compréhension complète."
+  },
+  {
+    "title": "La place de l’encensement dans l’allumage",
+    "category": "Gestes & travail rituel",
+    "source": "stars",
+    "pages": [
+      1,
+      2
+    ],
+    "qa": "La fiche de Yacor mentionne un encensement préalable si un encensoir est disponible. Dans le cas d’une seule étoile, elle prévoit un nouvel encensement après l’allumage."
+  },
+  {
+    "title": "L’encens et l’Air dans le cours de Yacor",
+    "category": "Gestes & travail rituel",
+    "source": "course",
+    "pages": [
+      72
+    ],
+    "qa": "Dans la liste de matériel proposée par le cours, l’encens représente l’Air. Ce repère complète les indications d’encensement de la fiche sur l’allumage."
+  },
+  {
+    "title": "Postulant, néophyte et Apprenti",
+    "category": "Initiation & marche",
+    "pages": [
+      6
+    ],
+    "qa": "Dans le vocabulaire de Pierrot, le postulant a demandé son admission. Le néophyte traverse les épreuves. L’Apprenti a reçu la Lumière.",
+    "source": "neophyte"
+  },
+  {
+    "title": "Le Tétraktys et les quatre éléments chez Pierrot",
+    "category": "Éléments & alchimie",
+    "pages": [
+      8
+    ],
+    "qa": "La somme des quatre premiers nombres donne dix. Pierrot associe le 1 au feu, le 2 à l’air, le 3 à l’eau et le 4 à la terre.",
+    "source": "neophyte"
+  },
+  {
+    "title": "Le cocon comme image du travail intérieur",
+    "category": "Cabinet de réflexion",
+    "pages": [
+      35,
+      36
+    ],
+    "qa": "Pierrot compare le V.I.T.R.I.O.L. au cocon dans lequel s’opère la transformation. Le papillon qui en émerge figure le passage à la vie d’initié.",
+    "source": "neophyte"
+  },
+  {
+    "title": "Les trois points dans les abréviations",
+    "rites": ["reaa", "french"],
+    "category": "Catéchisme & reconnaissance",
+    "pages": [
+      36,
+      37
+    ],
+    "qa": "Le signe ∴ ponctue les lettres d’une abréviation, par exemple G∴ O∴ D∴ F∴ pour Grand Orient de France. Le cahier donne aussi des exemples de son emploi dans la correspondance.",
+    "source": "neophyte"
+  },
+  {
+    "title": "La question de reconnaissance dans le guide RAPMM",
+    "category": "Catéchisme & reconnaissance",
+    "source": "rapmm",
+    "pages": [
+      21,
+      22
+    ],
+    "rites": [
+      "rapmm"
+    ],
+    "qa": "Le guide attribue à Memphis-Misraïm la question « Qu’y a-t-il de commun entre vous et moi ? ». La réponse donnée sur la page suivante est « La Franc-Maçonnerie »."
   }
 ];
 
-    const MEMENTO_THEME_GROUPS = [{"label": "Comprendre et se construire", "themes": ["Philosophie & connaissance de soi", "Devoirs & fraternité", "Catéchisme & reconnaissance"]}, {"label": "Le parcours de l’Apprenti", "themes": ["Initiation & marche", "Cabinet de réflexion"]}, {"label": "Le temple et la vie maçonnique", "themes": ["Le temple & les nombres", "Outils du bâtisseur", "Décors & insignes", "Officiers & tenue", "Rites, grades & obédiences"]}, {"label": "Spiritualité et pratique", "themes": ["Éléments & alchimie", "Anges & correspondances", "Prières & méditation", "Gestes & travail rituel"]}];
+    const MEMENTO_THEME_GROUPS = [{"label": "Comprendre et se construire", "themes": ["Philosophie & connaissance de soi", "Devoirs & fraternité", "Catéchisme & reconnaissance", "Le travail quotidien de l’Apprenti"]}, {"label": "Le parcours de l’Apprenti", "themes": ["Initiation & marche", "Cabinet de réflexion"]}, {"label": "Le temple et la vie maçonnique", "themes": ["Le temple & les nombres", "Outils du bâtisseur", "Décors & insignes", "Officiers & tenue", "Rites, grades & obédiences", "Histoire & traditions maçonniques"]}, {"label": "Spiritualité et pratique", "themes": ["Éléments & alchimie", "Anges & correspondances", "Prières & méditation", "Gestes & travail rituel", "Mot de l’Apprenti & quatre éléments"]}];
     const MEMENTO_THEMES = MEMENTO_THEME_GROUPS.flatMap(group => group.themes);
+
+    const RITE_LABELS = {
+      reaa: "Rite écossais ancien et accepté (REAA)",
+      rapmm: "Rite ancien et primitif de Memphis-Misraïm (RAPMM)",
+      york: "Rite d’York",
+      french: "Rite français",
+      unspecified: "Enseignements généraux ou rite non précisé"
+    };
+
+    // Attribute individual passages when a source covers several rites.
+    const QUESTION_RITES = new Map([
+      [49, ['reaa']], [50, ['reaa']], [73, ['reaa', 'french']],
+      [225, ['york']], [303, ['rapmm']],
+      [340, ['reaa']], [341, ['reaa']], [342, ['reaa']], [343, ['reaa', 'french']]
+    ]);
+
+    function getQuestionRites(question) {
+      return QUESTION_RITES.get(question.id) || ['unspecified'];
+    }
+
+    function getMementoRites(item) {
+      return item.rites || (item.source === 'neophyte' ? ['reaa'] : ['unspecified']);
+    }
+
+    function renderRitePaths() {
+      const riteSelect = document.getElementById('mementoRite');
+      document.getElementById('ritePaths').innerHTML = Object.entries(RITE_LABELS).map(([rite, name]) => {
+        const questions = QUIZ_DATA.filter(question => getQuestionRites(question).includes(rite)).length;
+        const cards = CATECHISM_ITEMS.filter(item => getMementoRites(item).includes(rite)).length;
+        riteSelect.add(new Option(`${name} (${cards})`, rite));
+        return `<article class="rite-path"><h5>${escapeMemento(name)}</h5><div>
+          ${questions ? `<button type="button" onclick="startQuiz('rite:${rite}')">${questions} QCM</button>` : ''}
+          ${cards ? `<button type="button" onclick="openMobileMemento(undefined, '${rite}')">${cards} fiche${cards === 1 ? '' : 's'}</button>` : ''}
+        </div></article>`;
+      }).join('');
+    }
 
     let currentQuestions = [];
     let currentQuestionIndex = 0;
@@ -5634,7 +6647,9 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     window.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
       document.querySelectorAll('[data-question-total]').forEach(el => el.textContent = QUIZ_DATA.length);
+      document.querySelectorAll('[data-category-total]').forEach(el => el.textContent = new Set(QUIZ_DATA.map(q => q.cat)).size);
       renderCategories();
+      renderRitePaths();
       document.querySelectorAll('[data-memento-total]').forEach(el => el.textContent = CATECHISM_ITEMS.length);
       renderMobileNavigation();
       renderCatechism();
@@ -5713,12 +6728,13 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       });
     }
 
-    function openMobileMemento(themeIndex) {
+    function openMobileMemento(themeIndex, rite = '') {
       const themes = MEMENTO_THEMES;
       document.getElementById('catechismSearch').value = '';
       document.getElementById('mementoSource').value = '';
       document.getElementById('mementoChapter').value = '';
       document.getElementById('mementoTheme').value = themes[themeIndex] || '';
+      document.getElementById('mementoRite').value = rite;
       filterCatechism();
       navigate('catechism');
     }
@@ -5767,6 +6783,27 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
           desc: "Archanges cardinaux, 7 jours, Croix Kabbalistique, Psaumes 51 et 133, Jean 1.",
           count: QUIZ_DATA.filter(q => q.cat === 'occult').length,
           icon: 'sparkles'
+        },
+        {
+          id: 'history',
+          name: "Histoire & traditions maçonniques",
+          desc: "Des bâtisseurs aux loges modernes, les Constitutions d’Anderson, Memphis-Misraïm et Haïti.",
+          count: QUIZ_DATA.filter(q => q.cat === 'history').length,
+          icon: 'landmark'
+        },
+        {
+          id: 'practice',
+          name: "Le travail quotidien de l’Apprenti",
+          desc: "Des mises en situation sur le silence, la force morale et l’examen de fin de journée.",
+          count: QUIZ_DATA.filter(q => q.cat === 'practice').length,
+          icon: 'compass'
+        },
+        {
+          id: 'elements',
+          name: "Mot de l’Apprenti & quatre éléments",
+          desc: "Les correspondances de Yacor et les figures bibliques qui les accompagnent.",
+          count: QUIZ_DATA.filter(q => q.cat === 'elements').length,
+          icon: 'wind'
         }
       ];
 
@@ -5792,19 +6829,24 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     }
 
     function startQuiz(catId, limit = null) {
-      if (String(catId).startsWith('chapter:')) {
-        currentQuestions = QUIZ_DATA.filter(q => q.chapter === Number(catId.split(':')[1]));
+      let questions;
+      if (catId.startsWith('rite:')) {
+        const rite = catId.slice('rite:'.length);
+        questions = QUIZ_DATA.filter(question => getQuestionRites(question).includes(rite));
+      } else if (catId.startsWith('chapter:')) {
+        questions = QUIZ_DATA.filter(q => q.chapter === Number(catId.split(':')[1]));
       } else if (catId === 'all') {
-        currentQuestions = [...QUIZ_DATA];
+        questions = [...QUIZ_DATA];
       } else {
-        currentQuestions = QUIZ_DATA.filter(q => q.cat === catId);
+        questions = QUIZ_DATA.filter(q => q.cat === catId);
       }
-      
-      for (let i = currentQuestions.length - 1; i > 0; i--) {
+      if (!questions.length) return;
+
+      for (let i = questions.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+        [questions[i], questions[j]] = [questions[j], questions[i]];
       }
-      if (Number.isInteger(limit) && limit > 0) currentQuestions = currentQuestions.slice(0, limit);
+      currentQuestions = Number.isInteger(limit) && limit > 0 ? questions.slice(0, limit) : questions;
       currentQuestionIndex = 0;
       userScore = 0;
       userAnswers = [];
@@ -5817,7 +6859,10 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       const q = currentQuestions[currentQuestionIndex];
       selectedOption = null;
 
-      document.getElementById('quizCategoryBadge').innerText = q.catName;
+      const rites = getQuestionRites(q);
+      document.getElementById('quizCategoryBadge').innerText = rites.includes('unspecified')
+        ? q.catName
+        : `${q.catName} · ${rites.map(rite => RITE_LABELS[rite]).join(' / ')}`;
       document.getElementById('quizCounterText').innerText = `Question ${currentQuestionIndex + 1} / ${currentQuestions.length}`;
       document.getElementById('quizScoreCurrent').innerText = userScore;
       
@@ -5989,8 +7034,16 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       const sourceSelect = document.getElementById('mementoSource');
       const themeSelect = document.getElementById('mementoTheme');
       const chapter = Number(document.getElementById('mementoChapter').value);
+      const rite = document.getElementById('mementoRite').value;
       if (sourceSelect.options.length === 1) {
-        Object.entries(MEMENTO_SOURCES).forEach(([key, source]) => sourceSelect.add(new Option(source.name, key)));
+        const sourcesWithCards = new Set(CATECHISM_ITEMS.map(item => item.source));
+        Object.entries(MEMENTO_SOURCES).forEach(([key, source]) => {
+          if (sourcesWithCards.has(key)) sourceSelect.add(new Option(source.name, key));
+        });
+        document.getElementById('mementoDocuments').innerHTML = Object.values(MEMENTO_SOURCES)
+          .filter(source => source.url)
+          .map(source => `<li><a href="${escapeMemento(encodeURI(source.url))}" target="_blank" rel="noopener">${escapeMemento(source.name)}</a></li>`)
+          .join('');
         MEMENTO_THEME_GROUPS.forEach(group => {
           const optgroup = document.createElement('optgroup');
           optgroup.label = group.label;
@@ -5999,23 +7052,19 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         });
       }
       const query = normalizeMemento(filterText.trim());
-      Array.from(themeSelect.options).forEach(option => {
-        const count = CATECHISM_ITEMS.filter(item =>
-          (!option.value || item.category === option.value) &&
-          (!chapter || item.chapters?.includes(chapter)) &&
+      const matching = CATECHISM_ITEMS.filter(item =>
+        (!rite || getMementoRites(item).includes(rite)) &&
+        (!chapter || item.chapters?.includes(chapter)) &&
         (!sourceSelect.value || item.source === sourceSelect.value) &&
-          normalizeMemento([item.title, item.qa, item.category, MEMENTO_SOURCES[item.source].name].join(' ')).includes(query)
-        ).length;
+        normalizeMemento([item.title, item.qa, item.category, MEMENTO_SOURCES[item.source].name].join(' ')).includes(query)
+      );
+      Array.from(themeSelect.options).forEach(option => {
+        const count = option.value ? matching.filter(item => item.category === option.value).length : matching.length;
         option.textContent = `${option.value || 'Tous les thèmes'} (${count})`;
         option.disabled = count === 0 && option.value !== themeSelect.value;
       });
-      document.querySelector('.memento-reset').disabled = !query && !sourceSelect.value && !themeSelect.value && !chapter;
-      const filtered = CATECHISM_ITEMS.filter(item =>
-        (!chapter || item.chapters?.includes(chapter)) &&
-        (!sourceSelect.value || item.source === sourceSelect.value) &&
-        (!themeSelect.value || item.category === themeSelect.value) &&
-        normalizeMemento([item.title, item.qa, item.category, MEMENTO_SOURCES[item.source].name].join(' ')).includes(query)
-      );
+      document.querySelector('.memento-reset').disabled = !query && !sourceSelect.value && !themeSelect.value && !chapter && !rite;
+      const filtered = themeSelect.value ? matching.filter(item => item.category === themeSelect.value) : matching;
       document.getElementById('mementoCount').textContent = `${filtered.length} fiche${filtered.length > 1 ? 's' : ''} sur ${CATECHISM_ITEMS.length}`;
       const list = document.getElementById('catechismList');
       if (!filtered.length) {
@@ -6026,16 +7075,22 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         const source = MEMENTO_SOURCES[item.source];
         const showHeading = !themeSelect.value && (index === 0 || filtered[index - 1].category !== item.category);
         const heading = showHeading ? `<h3 class="memento-theme-heading">${escapeMemento(item.category)}<span>${filtered.filter(card => card.category === item.category).length} fiches</span></h3>` : '';
+        const reference = escapeMemento(source.name) + (item.pages.length ? ' · p. ' + item.pages.join(', ') : ' · Texte transmis');
+        const pageLink = source.url && item.pages.length
+          ? `<a class="underline underline-offset-2" href="${escapeMemento(encodeURI(source.url))}#page=${item.pages[0]}" target="_blank" rel="noopener">${reference} (PDF)</a>`
+          : reference;
         return `${heading}<article class="memento-card">
           <span class="memento-category">${escapeMemento(item.category)}</span>
+          ${getMementoRites(item).filter(rite => rite !== 'unspecified').map(rite => `<span class="memento-category">${escapeMemento(RITE_LABELS[rite])}</span>`).join(' ')}
           <h3>${escapeMemento(item.title)}</h3>
           <div class="memento-copy">${escapeMemento(item.qa)}</div>
-          <p class="memento-reference">${escapeMemento(source.name)}${item.pages.length ? ' · p. ' + item.pages.join(', ') : ' · Texte transmis'}</p>
+          <p class="memento-reference">${pageLink}</p>
         </article>`;
       }).join('');
     }
 
     function resetMementoFilters() {
+      document.getElementById('mementoRite').value = '';
       document.getElementById('catechismSearch').value = '';
       document.getElementById('mementoSource').value = '';
       document.getElementById('mementoChapter').value = '';
