@@ -269,6 +269,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       font: 16pt/1.3 Georgia, serif;
     }
     #certificate h1 { font-size: 32pt; margin: 0; }
+    #certificate .issuer { color: #795720; letter-spacing: 1pt; }
     #certificate strong { font-size: 25pt; overflow-wrap: anywhere; }
     #certificate small { color: #795720; letter-spacing: 2pt; text-transform: uppercase; }
   }
@@ -566,12 +567,11 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
   <article id="certificate" lang="fr">
     <small>Instruction de l’Apprenti Maçon</small>
     <h1>Certificat de réussite</h1>
-    <span>Ce certificat est décerné à</span>
+    <span><b class="issuer">TIKOZE MASON</b> délivre ce certificat à</span>
     <strong id="certificateName"></strong>
     <span id="certificateQuiz"></span>
     <b id="certificateScore"></b>
     <span id="certificateDate"></span>
-    <span style="font-size: 13pt">Application éditée par Tikoze Mason</span>
     <small>Liberté · Égalité · Fraternité</small>
   </article>
 
@@ -7565,8 +7565,8 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       if (!printCertificate.hidden) {
         document.getElementById('certificateName').textContent = document.getElementById('participantName').textContent;
         document.getElementById('certificateQuiz').textContent = 'pour la réussite du questionnaire « ' + quizTitle + ' »';
-        document.getElementById('certificateScore').textContent = score + ' / ' + total + ' · ' + percentage + ' de bonnes réponses';
-        document.getElementById('certificateDate').textContent = 'Le ' + new Date().toLocaleDateString('fr-FR', { dateStyle: 'long' });
+        document.getElementById('certificateScore').textContent = 'Score de ' + score + ' / ' + total + ' · ' + percentage + ' de bonnes réponses';
+        document.getElementById('certificateDate').textContent = 'Délivré le ' + new Date().toLocaleDateString('fr-FR', { dateStyle: 'long' });
       }
 
       document.getElementById('finalScoreVal').innerText = `${score} / ${total}`;
