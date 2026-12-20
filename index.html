@@ -259,19 +259,31 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     .rite-path button:hover { background: #c7aa7220; }
   #certificate, #printCertificate[hidden] { display: none; }
   @media print {
-    @page { size: A4 landscape; margin: 15mm; }
-    body.certificate-print { display: block; min-height: 0; background: white; margin: 0; }
-    body.certificate-print > :not(#certificate), body.certificate-print::before, body.certificate-print::after { display: none !important; }
+    @page { size: A4 landscape; margin: 0; }
+    body.certificate-print { display:block; min-height:0; background:white; margin:0; padding:0; }
+    body.certificate-print > :not(#certificate), body.certificate-print::before, body.certificate-print::after { display:none !important; }
     body.certificate-print #certificate {
-      display: flex; flex-direction: column; justify-content: center; gap: 5mm;
-      box-sizing: border-box; min-height: 155mm; padding: 10mm;
-      border: 6pt double #98732c; text-align: center; color: #172945;
-      font: 16pt/1.3 Georgia, serif;
+      display:block; position:relative; width:297mm; height:209.9mm; overflow:hidden;
+      color:#25262a; text-align:center; font:14pt/1.25 Georgia, serif;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
     }
-    #certificate h1 { font-size: 32pt; margin: 0; }
-    #certificate .issuer { color: #795720; letter-spacing: 1pt; }
-    #certificate strong { font-size: 25pt; overflow-wrap: anywhere; }
-    #certificate small { color: #795720; letter-spacing: 2pt; text-transform: uppercase; }
+    #certificate > * { position:absolute; left:53mm; width:232mm; margin:0; box-sizing:border-box; color:#102339; }
+    #certificate .frame { inset:0; width:100%; height:100%; }
+    #certificate .emblem { top:43mm; left:105mm; width:128mm; opacity:.065; }
+    #certificate .issuer { left:129mm; top:-5mm; width:80mm; height:auto;
+      clip-path:polygon(0 41%,3% 39%,5% 33%,8% 28%,92% 28%,95% 33%,97% 39%,100% 41%,97% 43%,95% 49%,92% 53%,59% 53%,55% 59%,60% 59%,57% 65%,60% 75%,55% 69%,50.5% 76%,46% 69%,41% 75%,44% 65%,40% 59%,46% 59%,42% 53%,8% 53%,5% 49%,3% 43%); }
+    #certificate h1 { top:40mm; font:normal 39pt/1.1 Georgia,serif; text-transform:uppercase; letter-spacing:10pt; padding-left:10pt; }
+    #certificate h1 span { display:flex; align-items:center; justify-content:center; gap:5mm; font-size:14pt; letter-spacing:4pt; margin-top:3mm; padding-right:6pt; }
+    #certificate h1 span::before,#certificate h1 span::after { content:""; width:32mm; border-top:1px solid #b09968; }
+    #certificate .presentation { top:76mm; font:italic 13pt Georgia,serif; }
+    #certificateName { top:84mm; height:26mm; display:grid; place-items:center; padding:0 6mm;
+      font:italic 36pt/1.05 "Snell Roundhand","Apple Chancery",Georgia,serif; overflow-wrap:anywhere; }
+    #certificateQuiz { top:116mm; padding:0 16mm; text-wrap:balance; }
+    #certificateScore { top:134mm; font-size:12pt; letter-spacing:.5pt; }
+    #certificate #certificateDate, #certificate .cert-footer { top:178mm; width:65mm; border-top:1px solid #ae914f; padding-top:3mm; font:11pt Georgia,serif; }
+    #certificate #certificateDate { left:106mm; width:53mm; }
+    #certificate .cert-footer { left:165mm; }
+
   }
 </style>
 </head>
@@ -565,14 +577,50 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
   </main>
 
   <article id="certificate" lang="fr">
-    <small>Instruction de l’Apprenti Maçon</small>
-    <h1>Certificat de réussite</h1>
-    <span><b class="issuer">TIKOZE MASON</b> délivre ce certificat à</span>
+    <svg class="frame" viewBox="0 0 1188 840" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="silk" x2="1" y2=".3">
+          <stop stop-color="#805019"/><stop offset=".23" stop-color="#f8eaca"/><stop offset=".48" stop-color="#bf8b32"/><stop offset=".8" stop-color="#fffae8"/><stop offset="1" stop-color="#a6711d"/>
+        </linearGradient>
+        <linearGradient id="medal" x2=".8" y2="1">
+          <stop stop-color="#955b0b"/><stop offset=".32" stop-color="#ffe397"/><stop offset=".68" stop-color="#c88e24"/><stop offset="1" stop-color="#ffe6a4"/>
+        </linearGradient>
+      </defs>
+      <rect width="1188" height="840" fill="#fffefa"/>
+      <path d="M0 0H224C60 326 296 604 310 840H225C202 554 70 471 0 312Z" fill="url(#silk)" opacity=".48"/>
+      <path d="M0 0H221C-108 495 391 545 442 840H231C212 574 37 437 0 358Z" fill="url(#silk)" opacity=".42"/>
+      <g fill="none" stroke="#996b24" stroke-width=".75" opacity=".39"><path d="M222 0C-270 405 430 562 440 840"/><path d="M218 0C-265 405 424 562 435 840"/><path d="M214 0C-260 405 418 562 430 840"/><path d="M210 0C-255 405 412 562 425 840"/><path d="M206 0C-250 405 406 562 420 840"/><path d="M202 0C-245 405 400 562 415 840"/><path d="M198 0C-240 405 394 562 410 840"/><path d="M194 0C-235 405 388 562 405 840"/><path d="M190 0C-230 405 382 562 400 840"/><path d="M186 0C-225 405 376 562 395 840"/><path d="M182 0C-220 405 370 562 390 840"/><path d="M178 0C-215 405 364 562 385 840"/><path d="M174 0C-210 405 358 562 380 840"/><path d="M170 0C-205 405 352 562 375 840"/><path d="M166 0C-200 405 346 562 370 840"/><path d="M162 0C-195 405 340 562 365 840"/><path d="M158 0C-190 405 334 562 360 840"/><path d="M154 0C-185 405 328 562 355 840"/><path d="M150 0C-180 405 322 562 350 840"/><path d="M146 0C-175 405 316 562 345 840"/><path d="M142 0C-170 405 310 562 340 840"/><path d="M138 0C-165 405 304 562 335 840"/><path d="M134 0C-160 405 298 562 330 840"/><path d="M130 0C-155 405 292 562 325 840"/><path d="M126 0C-150 405 286 562 320 840"/><path d="M122 0C-145 405 280 562 315 840"/><path d="M118 0C-140 405 274 562 310 840"/><path d="M114 0C-135 405 268 562 305 840"/><path d="M110 0C-130 405 262 562 300 840"/><path d="M106 0C-125 405 256 562 295 840"/><path d="M102 0C-120 405 250 562 290 840"/><path d="M98 0C-115 405 244 562 285 840"/><path d="M94 0C-110 405 238 562 280 840"/><path d="M90 0C-105 405 232 562 275 840"/><path d="M86 0C-100 405 226 562 270 840"/><path d="M82 0C-95 405 220 562 265 840"/><path d="M78 0C-90 405 214 562 260 840"/><path d="M74 0C-85 405 208 562 255 840"/><path d="M70 0C-80 405 202 562 250 840"/><path d="M66 0C-75 405 196 562 245 840"/><path d="M62 0C-70 405 190 562 240 840"/><path d="M58 0C-65 405 184 562 235 840"/><path d="M54 0C-60 405 178 562 230 840"/><path d="M50 0C-55 405 172 562 225 840"/><path d="M46 0C-50 405 166 562 220 840"/><path d="M42 0C-45 405 160 562 215 840"/><path d="M38 0C-40 405 154 562 210 840"/><path d="M34 0C-35 405 148 562 205 840"/><path d="M30 0C-30 405 142 562 200 840"/><path d="M26 0C-25 405 136 562 195 840"/></g>
+      <path d="M222 0C-104 495 391 545 442 840M0 358C37 437 212 574 231 840" stroke="#ac7929" stroke-width="2" fill="none"/>
+      <path d="M369 442H983" stroke="#baa371"/>
+      <polygon points="1129.00,698.00 1122.81,703.82 1128.19,710.40 1121.29,715.36 1125.76,722.59 1118.28,726.61 1121.77,734.35 1113.82,737.36 1116.27,745.50 1108.00,747.45 1109.37,755.83 1100.91,756.68 1101.18,765.18 1092.68,764.91 1091.83,773.37 1083.45,772.00 1081.50,780.27 1073.36,777.82 1070.35,785.77 1062.61,782.28 1058.59,789.76 1051.36,785.29 1046.40,792.19 1039.82,786.81 1034.00,793.00 1028.18,786.81 1021.60,792.19 1016.64,785.29 1009.41,789.76 1005.39,782.28 997.65,785.77 994.64,777.82 986.50,780.27 984.55,772.00 976.17,773.37 975.32,764.91 966.82,765.18 967.09,756.68 958.63,755.83 960.00,747.45 951.73,745.50 954.18,737.36 946.23,734.35 949.72,726.61 942.24,722.59 946.71,715.36 939.81,710.40 945.19,703.82 939.00,698.00 945.19,692.18 939.81,685.60 946.71,680.64 942.24,673.41 949.72,669.39 946.23,661.65 954.18,658.64 951.73,650.50 960.00,648.55 958.63,640.17 967.09,639.32 966.82,630.82 975.32,631.09 976.17,622.63 984.55,624.00 986.50,615.73 994.64,618.18 997.65,610.23 1005.39,613.72 1009.41,606.24 1016.64,610.71 1021.60,603.81 1028.18,609.19 1034.00,603.00 1039.82,609.19 1046.40,603.81 1051.36,610.71 1058.59,606.24 1062.61,613.72 1070.35,610.23 1073.36,618.18 1081.50,615.73 1083.45,624.00 1091.83,622.63 1092.68,631.09 1101.18,630.82 1100.91,639.32 1109.37,640.17 1108.00,648.55 1116.27,650.50 1113.82,658.64 1121.77,661.65 1118.28,669.39 1125.76,673.41 1121.29,680.64 1128.19,685.60 1122.81,692.18" fill="url(#medal)" stroke="#b48127"/>
+      <g fill="none" stroke="#885811"><circle cx="1034" cy="698" r="79"/><circle cx="1034" cy="698" r="73" stroke-width="3" stroke-dasharray="2 4"/></g>
+      <use href="#certMark" x="985" y="648" width="98" height="98"/>
+    </svg>
+    <svg id="certMark" class="emblem" viewBox="0 0 200 200" aria-label="Compas sur équerre et lettre G">
+      <defs>
+        <g id="certLeg" stroke="#202126" stroke-linejoin="round">
+          <path fill="white" stroke-width="2" d="M86 24L19 195L40 157L51 154L98 44Z"/>
+          <path fill="#202126" d="M88 33L33 166L39 154L48 151L94 43Z"/>
+          <path stroke="#d9bd80" stroke-width="3" stroke-dasharray="2 4" d="M91 39L44 149"/>
+        </g>
+      </defs>
+      <path fill="white" stroke="#202126" stroke-width="2" d="M3 96H32L100 164L168 96H197L100 193Z"/>
+      <path fill="none" stroke="#202126" stroke-width="9" d="M20 100L100 180L180 100"/>
+      <path fill="none" stroke="#d9bd80" stroke-width="4" stroke-dasharray="2 4" d="M20 100L100 180L180 100"/>
+      <use href="#certLeg"/><use href="#certLeg" transform="translate(200) scale(-1 1)"/>
+      <circle cx="100" cy="24" r="21" fill="white" stroke="#202126" stroke-width="3"/>
+      <circle cx="100" cy="24" r="16" fill="#202126" stroke="#b4985e" stroke-width="3"/>
+      <path fill="#f3dfab" d="M100 10L102 22L114 24L102 26L100 38L98 26L86 24L98 22Z"/>
+      <text x="100" y="134" text-anchor="middle" fill="#202126" font-family="Georgia,serif" font-size="42">G</text>
+    </svg>
+    <img class="issuer" src="logo-tikoze.png" alt="Ti Koze Mason">
+    <h1>Certificat <span>de réussite</span></h1>
+    <small class="presentation">Ce certificat est décerné à</small>
     <strong id="certificateName"></strong>
     <span id="certificateQuiz"></span>
     <b id="certificateScore"></b>
-    <span id="certificateDate"></span>
-    <small>Liberté · Égalité · Fraternité</small>
+    <small id="certificateDate"></small>
+    <div class="cert-footer">Signature de Tikoze Mason</div>
   </article>
 
   <footer class="border-t border-masonic-border bg-masonic-card py-6 text-center text-xs text-gray-500 font-serif">
@@ -7563,7 +7611,9 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         : passed ? 'Félicitations ! Votre certificat de réussite est prêt.'
         : 'Il faut au moins 70 % de bonnes réponses pour obtenir le certificat.';
       if (!printCertificate.hidden) {
-        document.getElementById('certificateName').textContent = document.getElementById('participantName').textContent;
+        const recipient = document.getElementById('certificateName');
+        recipient.textContent = document.getElementById('participantName').textContent;
+        recipient.style.fontSize = recipient.textContent.length > 38 ? '23pt' : recipient.textContent.length > 26 ? '29pt' : '36pt';
         document.getElementById('certificateQuiz').textContent = 'pour la réussite du questionnaire « ' + quizTitle + ' »';
         document.getElementById('certificateScore').textContent = 'Score de ' + score + ' / ' + total + ' · ' + percentage + ' de bonnes réponses';
         document.getElementById('certificateDate').textContent = 'Délivré le ' + new Date().toLocaleDateString('fr-FR', { dateStyle: 'long' });
