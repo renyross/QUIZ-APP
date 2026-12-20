@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Instruction & Quiz de l'Apprenti Initié</title>
+  <title>Instruction & Quiz de l'Apprenti Initié · Tikoze Mason</title>
+  <meta name="publisher" content="Tikoze Mason">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -256,6 +257,21 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     .rite-path div { display: flex; gap: 8px; flex-wrap: wrap; }
     .rite-path button { min-height: 44px; padding: 6px 10px; border: 1px solid #c7aa7240; border-radius: 8px; color: #d1b580; font-size: 0.75rem; }
     .rite-path button:hover { background: #c7aa7220; }
+  #certificate, #printCertificate[hidden] { display: none; }
+  @media print {
+    @page { size: A4 landscape; margin: 15mm; }
+    body.certificate-print { display: block; min-height: 0; background: white; margin: 0; }
+    body.certificate-print > :not(#certificate), body.certificate-print::before, body.certificate-print::after { display: none !important; }
+    body.certificate-print #certificate {
+      display: flex; flex-direction: column; justify-content: center; gap: 5mm;
+      box-sizing: border-box; min-height: 155mm; padding: 10mm;
+      border: 6pt double #98732c; text-align: center; color: #172945;
+      font: 16pt/1.3 Georgia, serif;
+    }
+    #certificate h1 { font-size: 32pt; margin: 0; }
+    #certificate strong { font-size: 25pt; overflow-wrap: anywhere; }
+    #certificate small { color: #795720; letter-spacing: 2pt; text-transform: uppercase; }
+  }
 </style>
 </head>
 <body class="pave-subtil flex flex-col min-h-screen selection:bg-masonic-gold selection:text-black">
@@ -268,6 +284,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
           <span class="font-cinzel text-xl font-bold text-masonic-gold">G</span>
         </div>
         <div>
+          <span class="block font-cinzel text-masonic-gold text-xs sm:text-sm font-bold tracking-widest leading-tight">Tikoze Mason</span>
           <h1 class="font-cinzel text-base sm:text-lg font-bold tracking-widest gold-gradient">INSTRUCTION RITUÉLIQUE</h1>
           <p class="text-[10px] sm:text-xs text-gray-400 font-serif italic tracking-wider">CULTURE & CATÉCHISME D'APPRENTI</p>
         </div>
@@ -321,6 +338,10 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
           « Vaincre mes passions, soumettre ma volonté à mes devoirs et faire de nouveaux progrès dans l'Art Royal. »
         </p>
 
+        <div id="savedQuizzes" class="space-y-3 max-w-2xl mx-auto mb-6" hidden>
+          <h3 class="font-cinzel text-masonic-gold">Tests en cours sur cet appareil</h3>
+          <div id="savedList" class="space-y-3"></div>
+        </div>
         <div class="flex flex-wrap items-center justify-center gap-4">
           <button onclick="startQuiz('all')" class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-masonic-goldDark via-masonic-gold to-masonic-goldDark text-black font-cinzel font-bold tracking-wider shadow-lg hover:shadow-masonic-gold/25 hover:scale-[1.02] transition-all flex items-center gap-2">
             <i data-lucide="play" class="w-5 h-5 fill-black"></i> Commencer l’examen · <span data-question-total></span> questions
@@ -376,6 +397,36 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       </div>
     </section>
 
+    <dialog id="accessDialog" aria-labelledby="accessTitle" class="m-auto w-11/12 max-w-md rounded-2xl bg-masonic-card text-white border border-masonic-gold/40 backdrop:bg-black/70">
+      <form class="p-6 space-y-5" autocomplete="off">
+        <h2 id="accessTitle" class="font-cinzel text-xl text-masonic-gold">Accès au questionnaire</h2>
+        <label class="block">Mot du premier grade
+          <input name="gradeWord" type="password" required autofocus autocomplete="off" class="block mt-2 w-full bg-masonic-bg border border-masonic-border rounded-lg p-3 focus:border-masonic-gold">
+        </label>
+        <div class="flex items-center justify-between gap-3">
+          <button type="button" onclick="this.closest('dialog').close()" class="text-gray-300">Annuler</button>
+          <button type="submit" class="px-5 py-3 rounded-xl bg-masonic-gold text-black font-cinzel font-bold">Valider</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="participantDialog" aria-labelledby="participantTitle" class="m-auto w-11/12 max-w-md rounded-2xl bg-masonic-card text-white border border-masonic-gold/40 backdrop:bg-black/70">
+      <form id="participantForm" class="p-6 space-y-5">
+        <h2 id="participantTitle" class="font-cinzel text-xl text-masonic-gold">Avant de commencer</h2>
+        <p class="text-sm text-gray-300">Votre nom et votre progression seront visibles dans ce navigateur jusqu’à la fin du test ou la suppression de la sauvegarde.</p>
+        <label class="block">Prénom
+          <input name="firstName" autocomplete="given-name" required autofocus pattern=".*\S.*" title="Saisissez votre prénom" class="block mt-2 w-full bg-masonic-bg border border-masonic-border rounded-lg p-3 focus:border-masonic-gold">
+        </label>
+        <label class="block">Nom
+          <input name="lastName" autocomplete="family-name" required pattern=".*\S.*" title="Saisissez votre nom" class="block mt-2 w-full bg-masonic-bg border border-masonic-border rounded-lg p-3 focus:border-masonic-gold">
+        </label>
+        <div class="flex items-center justify-between gap-3">
+          <button type="button" onclick="this.closest('dialog').close()" class="text-gray-300">Annuler</button>
+          <button type="submit" class="px-5 py-3 rounded-xl bg-masonic-gold text-black font-cinzel font-bold">Commencer</button>
+        </div>
+      </form>
+    </dialog>
+
     <!-- VUE QUIZ -->
     <section id="view-quiz" class="hidden space-y-6 max-w-4xl mx-auto">
       <div class="bg-masonic-card p-4 rounded-xl border border-masonic-border flex flex-col gap-3">
@@ -388,14 +439,19 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
             <span class="text-masonic-gold font-bold flex items-center gap-1">
               <i data-lucide="award" class="w-4 h-4"></i> <span id="quizScoreCurrent">0</span> pts
             </span>
-            <button onclick="abandonQuiz()" class="text-gray-400 hover:text-red-400 text-xs tracking-wider uppercase font-sans">Quitter</button>
+            <button onclick="pauseQuiz()" class="text-gray-400 hover:text-red-400 text-xs tracking-wider uppercase font-sans">Pause</button>
           </div>
+        </div>
+        <div role="status" aria-atomic="true" class="flex flex-wrap justify-between gap-2 text-sm tabular-nums">
+          <span id="answeredCount" class="text-masonic-gold font-semibold"></span>
+          <span id="remainingCount" class="text-gray-300"></span>
         </div>
         <div class="w-full bg-masonic-bg rounded-full h-2 overflow-hidden border border-masonic-border">
           <div id="quizProgressBar" class="h-full bg-gradient-to-r from-masonic-goldDark to-masonic-gold transition-all duration-300 w-0"></div>
         </div>
       </div>
 
+      <p id="saveStatus" role="status" class="text-center text-xs text-gray-300"></p>
       <div class="bg-masonic-card gold-border-glow rounded-2xl p-6 sm:p-10 relative overflow-hidden shadow-2xl">
         <div class="text-[11px] font-mono uppercase tracking-widest text-masonic-gold/80 mb-2 flex items-center gap-2">
           <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
@@ -436,7 +492,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         <div class="w-20 h-20 mx-auto rounded-full border-2 border-masonic-gold flex items-center justify-center bg-masonic-blue/30 mb-6">
           <i data-lucide="award" class="w-10 h-10 text-masonic-gold"></i>
         </div>
-        <h2 class="font-cinzel text-2xl sm:text-3xl font-bold gold-gradient mb-2">Travail Accompli, Mon Frère</h2>
+        <h2 class="font-cinzel text-2xl sm:text-3xl font-bold gold-gradient mb-2">Travail accompli, <span id="participantName" class="break-words"></span> !</h2>
         <p class="font-cormorant text-lg sm:text-xl text-gray-300 italic mb-6">
           Voici le salaire de votre instruction rituélique
         </p>
@@ -444,6 +500,11 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         <div class="bg-masonic-bg/70 border border-masonic-border rounded-xl p-6 max-w-xs mx-auto mb-8">
           <div class="font-cinzel text-4xl sm:text-5xl font-black text-masonic-gold" id="finalScoreVal">0/0</div>
           <div class="text-xs uppercase tracking-widest text-gray-400 mt-2 font-mono" id="finalPercentage">0% de justesse</div>
+        </div>
+
+        <div class="mb-6 text-masonic-gold">
+          <p id="certificateStatus" class="mb-3"></p>
+          <button hidden id="printCertificate" class="rounded-xl bg-masonic-gold text-black px-5 py-3 font-bold">Imprimer le certificat ou enregistrer en PDF</button>
         </div>
 
         <div id="finalJudgmentText" class="p-4 rounded-xl bg-masonic-blue/20 border border-masonic-border text-sm font-serif italic text-gray-200 mb-8 max-w-xl mx-auto">
@@ -454,7 +515,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
           <button onclick="restartQuiz()" class="px-6 py-3 rounded-xl bg-masonic-gold text-black font-cinzel font-bold text-sm hover:scale-105 transition-all flex items-center gap-2">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Recommencer l'épreuve
           </button>
-          <button onclick="reviewErrors()" id="btnReviewErrors" class="px-6 py-3 rounded-xl border border-masonic-gold/40 text-masonic-gold font-cinzel text-sm hover:bg-masonic-blue/30 transition-all flex items-center gap-2">
+          <button onclick="requestQuizAccess(reviewErrors)" id="btnReviewErrors" class="px-6 py-3 rounded-xl border border-masonic-gold/40 text-masonic-gold font-cinzel text-sm hover:bg-masonic-blue/30 transition-all flex items-center gap-2">
             <i data-lucide="eye" class="w-4 h-4"></i> Réviser les erreurs (<span id="errorsCount">0</span>)
           </button>
           <button onclick="navigate('home')" class="px-6 py-3 rounded-xl bg-masonic-card border border-masonic-border text-gray-300 font-cinzel text-sm hover:text-white transition-all">
@@ -503,9 +564,21 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     </section>
   </main>
 
+  <article id="certificate" lang="fr">
+    <small>Instruction de l’Apprenti Maçon</small>
+    <h1>Certificat de réussite</h1>
+    <span>Ce certificat est décerné à</span>
+    <strong id="certificateName"></strong>
+    <span id="certificateQuiz"></span>
+    <b id="certificateScore"></b>
+    <span id="certificateDate"></span>
+    <span style="font-size: 13pt">Application éditée par Tikoze Mason</span>
+    <small>Liberté · Égalité · Fraternité</small>
+  </article>
+
   <footer class="border-t border-masonic-border bg-masonic-card py-6 text-center text-xs text-gray-500 font-serif">
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-      <div>Instruction rituélique et philosophique de l'Apprenti Maçon.</div>
+      <div>Instruction rituélique et philosophique de l'Apprenti Maçon.<br>Application éditée par <strong>Tikoze Mason</strong></div>
       <div class="text-masonic-gold font-cinzel tracking-widest">LIBERTÉ — ÉGALITÉ — FRATERNITÉ</div>
     </div>
   </footer>
@@ -1247,7 +1320,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         options: ["Jakin au REAA et Boaz au Rite français", "Boaz au REAA et Jakin au Rite français", "Boaz dans les deux rites", "Jakin dans les deux rites"],
         answer: 1,
         explanation: "Au REAA, la colonne des Apprentis est la colonne B:. (Boaz), alors qu'au Rite Français elle est traditionnellement inversée.",
-        source: "Livret de l’Apprenti Maçon · page PDF 25"
+        source: "Livret de l'Apprenti Maçon · page PDF 25"
       },
       {
         id: 74,
@@ -5265,6 +5338,249 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
   }
 ]);
 
+    QUIZ_DATA.push(...[
+  {
+    "id": 344,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "Quelles sont les deux échelles de lecture de l’Arbre de Vie présentées par Frater Cruz ?",
+    "options": [
+      "Le monde visible et les seuls règnes minéraux.",
+      "Le Temple de Jérusalem et les loges modernes.",
+      "L’univers et l’être humain.",
+      "Les planètes et le calendrier des fêtes."
+    ],
+    "answer": 2,
+    "explanation": "Le document appelle l’univers le macrocosme et l’être humain le microcosme. Il lit l’Arbre comme une représentation symbolique des deux.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 1"
+  },
+  {
+    "id": 345,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "À quel objet du Temple de Jérusalem Frater Cruz rapproche-t-il l’Arbre de Vie ?",
+    "options": [
+      "La Ménorah.",
+      "L’Arche d’alliance.",
+      "La table des pains.",
+      "L’autel des parfums."
+    ],
+    "answer": 0,
+    "explanation": "Le document évoque la Ménorah, le chandelier à sept branches.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 1"
+  },
+  {
+    "id": 346,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "Quel nom porte la Couronne au sommet de l’Arbre ?",
+    "options": [
+      "Yesod.",
+      "Malkuth.",
+      "Hod.",
+      "Kether."
+    ],
+    "answer": 3,
+    "explanation": "Kether, la Couronne, se trouve au sommet. Le texte la présente comme le point par lequel la lumière se transmet aux autres séphiroth.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 3, 10"
+  },
+  {
+    "id": 347,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "Quel couple de noms désigne respectivement le Fondement et le Royaume dans le tableau des séphiroth ?",
+    "options": [
+      "Malkuth et Yesod.",
+      "Yesod et Malkuth.",
+      "Hod et Netzah.",
+      "Kether et Tipheret."
+    ],
+    "answer": 1,
+    "explanation": "Yesod désigne le Fondement. Malkuth, le Royaume, est au pied de l’Arbre et représente le domaine terrestre.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 3, 10"
+  },
+  {
+    "id": 348,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "Dans quel ordre le document présente-t-il les quatre mondes ?",
+    "options": [
+      "Émanation, création, formation, action.",
+      "Création, émanation, action, formation.",
+      "Formation, création, émanation, action.",
+      "Action, formation, émanation, création."
+    ],
+    "answer": 0,
+    "explanation": "L’ordre donné est Atziluth, Briah, Yetzirah et Assiah.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 3–5"
+  },
+  {
+    "id": 349,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "À quel élément Frater Cruz associe-t-il Yetzirah, le monde de la formation ?",
+    "options": [
+      "L’air.",
+      "La terre.",
+      "L’eau.",
+      "Le feu."
+    ],
+    "answer": 2,
+    "explanation": "Le tableau des mondes associe Yetzirah à l’eau. Briah correspond à l’air, Assiah à la terre et Atziluth au feu.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 4"
+  },
+  {
+    "id": 350,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "Dans quel monde le document situe-t-il l’action et l’existence physique ?",
+    "options": [
+      "Briah.",
+      "Assiah.",
+      "Atziluth.",
+      "Yetzirah."
+    ],
+    "answer": 1,
+    "explanation": "Assiah, associé à la terre, est le monde de l’action et de la manifestation dans la matière.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 4–5"
+  },
+  {
+    "id": 351,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "Comment se répartissent les trois piliers dans la synthèse de Frater Cruz ?",
+    "options": [
+      "Miséricorde à gauche, Sévérité au centre, Équilibre à droite.",
+      "Équilibre à gauche, Miséricorde au centre, Sévérité à droite.",
+      "Miséricorde à gauche, Équilibre au centre, Sévérité à droite.",
+      "Sévérité à gauche, Équilibre au centre, Miséricorde à droite."
+    ],
+    "answer": 3,
+    "explanation": "La synthèse de la page 8 situe la Sévérité à gauche, la Miséricorde à droite et l’Équilibre sur l’axe central.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 6–8"
+  },
+  {
+    "id": 352,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "Quelle place particulière Da’at occupe-t-il dans l’explication de Frater Cruz ?",
+    "options": [
+      "À la base, à la place du Royaume.",
+      "Au sommet, à la place de la Couronne.",
+      "Sous la Couronne, hors du décompte des dix séphiroth.",
+      "Sur le pilier de gauche, à la place de Binah."
+    ],
+    "answer": 2,
+    "explanation": "La page 8 situe Da’at sous Kether et le présente à part. Le tableau de la page 10 le mentionne en onzième position.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 8"
+  },
+  {
+    "id": 353,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "Quelles séphiroth forment le triangle que le document appelle « triangle de la moralité » ?",
+    "options": [
+      "Chesed, Geburah et Tipheret.",
+      "Kether, Chokmah et Binah.",
+      "Netzah, Hod et Yesod.",
+      "Tipheret, Yesod et Malkuth."
+    ],
+    "answer": 0,
+    "explanation": "Dans ce schéma, le deuxième triangle réunit les sphères 4, 5 et 6 et pointe vers le bas.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 9"
+  },
+  {
+    "id": 354,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "Quel sens le tableau donne-t-il à Tipheret ?",
+    "options": [
+      "Victoire.",
+      "Intelligence.",
+      "Rigueur.",
+      "Beauté."
+    ],
+    "answer": 3,
+    "explanation": "Le tableau donne le sens « Beauté » à Tipheret. Il attribue la victoire à Netzah, l’intelligence à Binah et la rigueur à Geburah.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 10"
+  },
+  {
+    "id": 355,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "Quel office Frater Cruz associe-t-il à Geburah et à la rigueur ?",
+    "options": [
+      "L’Hospitalier.",
+      "Le Trésorier.",
+      "Le Secrétaire.",
+      "Le Second Surveillant."
+    ],
+    "answer": 1,
+    "explanation": "Dans la lecture maçonnique proposée par le document, le Trésorier correspond à Geburah.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 12"
+  },
+  {
+    "id": 356,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "Quel office correspond à Yesod dans le rapprochement proposé par Frater Cruz ?",
+    "options": [
+      "L’Expert.",
+      "Le Couvreur.",
+      "Le Maître des Cérémonies.",
+      "Le Premier Surveillant."
+    ],
+    "answer": 0,
+    "explanation": "Yesod, le Fondement, est rapproché du Frère Expert, présenté ici comme gardien des traditions.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 12"
+  },
+  {
+    "id": 357,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "Que figurent les 22 sentiers de l’Arbre de Vie dans cette instruction ?",
+    "options": [
+      "Les degrés d’un rite maçonnique.",
+      "Les étapes des quatre voyages.",
+      "Les liens entre les séphiroth.",
+      "Les offices nécessaires pour constituer une loge."
+    ],
+    "answer": 2,
+    "explanation": "Les sentiers représentent les liens qui unissent les séphiroth. Le document les rapproche aussi des 22 lettres de l’alphabet hébraïque aux pages 2 et 15–16.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 13"
+  },
+  {
+    "id": 358,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "Quelle partie du corps le document associe-t-il à Tipheret ?",
+    "options": [
+      "Les pieds.",
+      "Le cœur et le plexus solaire.",
+      "La tête.",
+      "La jambe droite."
+    ],
+    "answer": 1,
+    "explanation": "Dans la lecture de l’être humain proposée à la page 13, Tipheret correspond au cœur et au plexus solaire.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 13"
+  },
+  {
+    "id": 359,
+    "cat": "tree",
+    "catName": "Arbre de Vie & Kabbale",
+    "q": "Quel sens de lecture Frater Cruz associe-t-il au chemin de l’éveil spirituel ?",
+    "options": [
+      "De Kether vers Malkuth, de la première à la dixième sphère.",
+      "De Chokmah vers Binah, d’un seul pilier à l’autre.",
+      "De Hod vers Netzah, sans passer par la colonne centrale.",
+      "De Malkuth vers Kether, de la dixième à la première sphère."
+    ],
+    "answer": 3,
+    "explanation": "La conclusion distingue la remontée du Royaume vers la Couronne, liée à l’éveil, et la descente de la Couronne vers le Royaume, liée à la création.",
+    "source": "Instruction 34 · L’Arbre de Vie · Frater Cruz · page PDF 16"
+  }
+]);
+
     const MEMENTO_SOURCES = {
   "stars": {
     "name": "Comment allumer une étoile",
@@ -5325,6 +5641,11 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     "name": "Du néophyte à l’Apprenti · Djeph Pierrot",
     "file": "Du Neophyte a L’apprenti.pdf",
     "url": "documents/Du Neophyte a L’apprenti.pdf"
+  },
+  "tree34": {
+    "name": "Instruction 34 · L’Arbre de Vie · Frater Cruz",
+    "file": "Instruction 34.pdf",
+    "url": "documents/Instruction 34.pdf"
   }
 };
     const CATECHISM_ITEMS = [
@@ -6600,6 +6921,70 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     "qa": "Le guide attribue à Memphis-Misraïm la question « Qu’y a-t-il de commun entre vous et moi ? ». La réponse donnée sur la page suivante est « La Franc-Maçonnerie »."
   },
   {
+    "title": "Lire l’Arbre du sommet à la base",
+    "category": "Arbre de Vie & Kabbale",
+    "source": "tree34",
+    "pages": [
+      1,
+      3,
+      16
+    ],
+    "qa": "L’Arbre figure à la fois l’univers, ou macrocosme, et l’être humain, ou microcosme. Frater Cruz le rapproche de la Ménorah, le chandelier à sept branches.\n\nKether (Couronne) se trouve au sommet et Malkuth (Royaume) à la base. La lecture descendante représente la création. La remontée représente l’éveil spirituel."
+  },
+  {
+    "title": "Les quatre mondes et leurs éléments",
+    "category": "Arbre de Vie & Kabbale",
+    "source": "tree34",
+    "pages": [
+      3,
+      4,
+      5
+    ],
+    "qa": "Atziluth · Émanation · Feu\nBriah · Création · Air\nYetzirah · Formation · Eau\nAssiah · Action · Terre\n\nLe texte conduit des archétypes à l’existence physique en passant par la création puis la formation."
+  },
+  {
+    "title": "Les trois piliers et la place de Da’at",
+    "category": "Arbre de Vie & Kabbale",
+    "source": "tree34",
+    "pages": [
+      6,
+      7,
+      8,
+      10
+    ],
+    "qa": "À gauche, la Sévérité relie notamment Binah, Geburah et Hod. À droite, la Miséricorde relie Chokmah, Chesed et Netzah. Au centre, l’Équilibre passe par Kether, Tipheret, Yesod et Malkuth.\n\nÀ la page 8, Da’at, associé à la connaissance, se situe sous Kether et se distingue des dix séphiroth. Le tableau de la page 10 le mentionne ensuite en onzième position."
+  },
+  {
+    "title": "Les trois triangles de l’Arbre",
+    "category": "Arbre de Vie & Kabbale",
+    "source": "tree34",
+    "pages": [
+      9
+    ],
+    "qa": "Triangle céleste · Kether, Chokmah et Binah. Pointe vers le haut.\nTriangle de la moralité · Chesed, Geburah et Tipheret. Pointe vers le bas.\nTriangle mondain · Netzah, Hod et Yesod. Pointe vers le bas."
+  },
+  {
+    "title": "Les séphiroth et les offices selon Frater Cruz",
+    "category": "Arbre de Vie & Kabbale",
+    "source": "tree34",
+    "pages": [
+      12
+    ],
+    "qa": "Kether · Vénérable Maître\nChokmah · Orateur\nBinah · Secrétaire\nChesed · Hospitalier\nGeburah · Trésorier\nTipheret · Maître des Cérémonies\nNetzah · Premier Surveillant\nHod · Second Surveillant\nYesod · Expert\nMalkuth · Couvreur\n\nCes correspondances relèvent de la lecture symbolique proposée dans le document."
+  },
+  {
+    "title": "Les sentiers et le corps humain",
+    "category": "Arbre de Vie & Kabbale",
+    "source": "tree34",
+    "pages": [
+      2,
+      13,
+      15,
+      16
+    ],
+    "qa": "Les 22 sentiers relient les séphiroth. Frater Cruz les rapproche des 22 lettres de l’alphabet hébraïque.\n\nDans sa lecture du corps, Kether correspond à la tête, Tipheret au cœur et au plexus solaire, et Malkuth aux pieds. Les correspondances forment ainsi une image de l’être humain reliée au diagramme."
+  },
+  {
     "title": "Les colonnes de l’Apprenti et du Compagnon",
     "category": "Rites, grades & obédiences",
     "source": "book",
@@ -6614,7 +6999,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
   }
 ];
 
-    const MEMENTO_THEME_GROUPS = [{"label": "Comprendre et se construire", "themes": ["Philosophie & connaissance de soi", "Devoirs & fraternité", "Catéchisme & reconnaissance", "Le travail quotidien de l’Apprenti"]}, {"label": "Le parcours de l’Apprenti", "themes": ["Initiation & marche", "Cabinet de réflexion"]}, {"label": "Le temple et la vie maçonnique", "themes": ["Le temple & les nombres", "Outils du bâtisseur", "Décors & insignes", "Officiers & tenue", "Rites, grades & obédiences", "Histoire & traditions maçonniques"]}, {"label": "Spiritualité et pratique", "themes": ["Éléments & alchimie", "Anges & correspondances", "Prières & méditation", "Gestes & travail rituel", "Mot de l’Apprenti & quatre éléments"]}];
+    const MEMENTO_THEME_GROUPS = [{"label": "Comprendre et se construire", "themes": ["Philosophie & connaissance de soi", "Devoirs & fraternité", "Catéchisme & reconnaissance", "Le travail quotidien de l’Apprenti"]}, {"label": "Le parcours de l’Apprenti", "themes": ["Initiation & marche", "Cabinet de réflexion"]}, {"label": "Le temple et la vie maçonnique", "themes": ["Le temple & les nombres", "Outils du bâtisseur", "Décors & insignes", "Officiers & tenue", "Rites, grades & obédiences", "Histoire & traditions maçonniques"]}, {"label": "Spiritualité et pratique", "themes": ["Éléments & alchimie", "Anges & correspondances", "Prières & méditation", "Gestes & travail rituel", "Mot de l’Apprenti & quatre éléments", "Arbre de Vie & Kabbale"]}];
     const MEMENTO_THEMES = MEMENTO_THEME_GROUPS.flatMap(group => group.themes);
 
     const RITE_LABELS = {
@@ -6665,6 +7050,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       if (window.lucide) lucide.createIcons();
       document.querySelectorAll('[data-question-total]').forEach(el => el.textContent = QUIZ_DATA.length);
       document.querySelectorAll('[data-category-total]').forEach(el => el.textContent = new Set(QUIZ_DATA.map(q => q.cat)).size);
+      renderSavedQuizzes();
       renderCategories();
       renderRitePaths();
       document.querySelectorAll('[data-memento-total]').forEach(el => el.textContent = CATECHISM_ITEMS.length);
@@ -6673,6 +7059,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     });
 
     function navigate(viewName, scrollToTop = true) {
+      if (viewName === 'home') renderSavedQuizzes();
       document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById('view-' + viewName);
       if (target) {
@@ -6827,6 +7214,13 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
           desc: "Les correspondances de Yacor et les figures bibliques qui les accompagnent.",
           count: QUIZ_DATA.filter(q => q.cat === 'elements').length,
           icon: 'wind'
+        },
+        {
+          id: 'tree',
+          name: 'Arbre de Vie & Kabbale',
+          desc: 'Les séphiroth, les trois piliers, les quatre mondes et les correspondances proposées par Frater Cruz.',
+          count: QUIZ_DATA.filter(q => q.cat === 'tree').length,
+          icon: 'network'
         }
       ];
 
@@ -6851,7 +7245,59 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       if (window.lucide) lucide.createIcons();
     }
 
+    function requestQuizAccess(onSuccess) {
+      closeMobileMenu();
+      const dialog = document.getElementById('accessDialog');
+      const form = dialog.querySelector('form');
+      const field = form.elements.gradeWord;
+      form.reset();
+      field.setCustomValidity('');
+      field.oninput = () => field.setCustomValidity('');
+      form.onsubmit = event => {
+        event.preventDefault();
+        const word = field.value.trim().toLowerCase();
+        if (word !== 'booz' && word !== 'boaz') {
+          field.setCustomValidity('Mot incorrect. Veuillez réessayer.');
+          field.reportValidity();
+          field.select();
+          return;
+        }
+        form.reset();
+        dialog.close();
+        onSuccess();
+      };
+      dialog.showModal();
+    }
+
     function startQuiz(catId, limit = null) {
+      requestQuizAccess(() => askParticipantName(catId, limit));
+    }
+
+    function askParticipantName(catId, limit) {
+      const dialog = document.getElementById('participantDialog');
+      const form = document.getElementById('participantForm');
+      form.reset();
+      form.onsubmit = event => {
+        event.preventDefault();
+        const first = form.elements.firstName.value.trim();
+        const last = form.elements.lastName.value.trim();
+        document.getElementById('participantName').textContent = first + ' ' + last;
+        dialog.close();
+        beginQuiz(catId, limit);
+      };
+      dialog.showModal();
+    }
+
+    let quizTitle = '';
+    const printCertificate = document.getElementById('printCertificate');
+    printCertificate.addEventListener('click', () => {
+      if (printCertificate.hidden) return;
+      document.body.classList.add('certificate-print');
+      window.print();
+    });
+    window.addEventListener('afterprint', () => document.body.classList.remove('certificate-print'));
+
+    function beginQuiz(catId, limit) {
       let questions;
       if (catId.startsWith('rite:')) {
         const rite = catId.slice('rite:'.length);
@@ -6870,12 +7316,30 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         [questions[i], questions[j]] = [questions[j], questions[i]];
       }
       currentQuestions = Number.isInteger(limit) && limit > 0 ? questions.slice(0, limit) : questions;
+      quizTitle = catId === 'all' ? (limit ? 'Session de révision' : 'Grand examen')
+        : catId.startsWith('rite:') ? RITE_LABELS[catId.slice(5)]
+        : catId.startsWith('chapter:') ? 'Chapitre ' + catId.slice(8)
+        : questions[0].catName;
       currentQuestionIndex = 0;
       userScore = 0;
       userAnswers = [];
 
+      activeSave = savePrefix + Date.now() + '.' + Math.random().toString(36).slice(2);
+      saveProgress();
       navigate('quiz');
       displayQuestion();
+    }
+
+    function updateQuizProgress() {
+      const total = currentQuestions.length;
+      const answered = userAnswers.length;
+      const remaining = total - answered;
+      document.getElementById('quizScoreCurrent').innerText = userScore;
+      document.getElementById('answeredCount').textContent =
+        answered + (answered > 1 ? ' réponses sur ' : ' réponse sur ') + total;
+      document.getElementById('remainingCount').textContent =
+        remaining + (remaining > 1 ? ' questions restantes' : ' question restante');
+      document.getElementById('quizProgressBar').style.width = (answered / total * 100) + '%';
     }
 
     function displayQuestion() {
@@ -6887,11 +7351,8 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         ? q.catName
         : `${q.catName} · ${rites.map(rite => RITE_LABELS[rite]).join(' / ')}`;
       document.getElementById('quizCounterText').innerText = `Question ${currentQuestionIndex + 1} / ${currentQuestions.length}`;
-      document.getElementById('quizScoreCurrent').innerText = userScore;
+      updateQuizProgress();
       
-      const progressPct = ((currentQuestionIndex) / currentQuestions.length) * 100;
-      document.getElementById('quizProgressBar').style.width = `${progressPct}%`;
-
       document.getElementById('questionText').innerText = q.q;
 
       document.getElementById('explanationContainer').classList.add('hidden');
@@ -6930,8 +7391,9 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         selectedIndex: index,
         isCorrect: isCorrect
       });
+      saveProgress();
 
-      document.getElementById('quizScoreCurrent').innerText = userScore;
+      updateQuizProgress();
 
       q.options.forEach((_, idx) => {
         const btn = document.getElementById(`opt-btn-${idx}`);
@@ -6987,28 +7449,129 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     function nextQuestion() {
       if (currentQuestionIndex < currentQuestions.length - 1) {
         currentQuestionIndex++;
+        saveProgress();
         displayQuestion();
       } else {
         showResults();
       }
     }
 
-    function abandonQuiz() {
-      if (userAnswers.length > 0) {
-        showResults();
-      } else {
-        navigate('home');
+    const savePrefix = 'tikoze.quiz.v1.';
+    let activeSave = null;
+    const questionPositions = new Map(QUIZ_DATA.map((q, i) => [q, i]));
+
+    function saveProgress() {
+      const status = document.getElementById('saveStatus');
+      try {
+        const state = {
+          name: document.getElementById('participantName').textContent,
+          title: quizTitle,
+          order: currentQuestions.map(q => questionPositions.get(q)),
+          index: currentQuestionIndex,
+          answers: userAnswers.map(a => a.selectedIndex),
+          updated: Date.now()
+        };
+        localStorage.setItem(activeSave, JSON.stringify(state));
+        status.textContent = 'Progression enregistrée sur cet appareil. Reprise depuis l’accueil.';
+        return true;
+      } catch {
+        status.textContent = 'Sauvegarde impossible. Gardez cette page ouverte pour continuer.';
+        return false;
       }
     }
 
+    function pauseQuiz() {
+      if (saveProgress() || confirm('Sauvegarde impossible. Quitter malgré tout ?')) navigate('home');
+    }
+
+    function renderSavedQuizzes() {
+      const list = document.getElementById('savedList');
+      list.replaceChildren();
+      const saves = [];
+      try {
+        for (const key of Object.keys(localStorage)) {
+          if (!key.startsWith(savePrefix)) continue;
+          try {
+            const state = JSON.parse(localStorage.getItem(key));
+            saves.push({ key, state });
+          } catch { continue; }
+        }
+      } catch { return; }
+      for (const {key, state} of saves.sort((a,b) => b.state.updated - a.state.updated)) {
+        const row = document.createElement('div');
+        row.className = 'rounded-xl border border-masonic-gold/40 bg-masonic-card p-4';
+        row.innerHTML = `<p class="break-words text-white"></p>
+          <p class="text-sm text-gray-300 my-2"></p>
+          <button class="bg-masonic-gold text-black px-4 py-2 rounded-lg font-bold">Reprendre</button>
+          <button class="ml-3 text-sm text-gray-300 hover:text-red-400">Supprimer</button>`;
+        const [label, detail, resume, remove] = row.children;
+        label.textContent = state.name + ' · ' + (state.title || 'Révision des erreurs');
+        detail.textContent = 'Question ' + (state.index + 1) + ' / ' + state.order.length +
+          ' · ' + new Date(state.updated).toLocaleString('fr-FR');
+        resume.onclick = () => requestQuizAccess(() => resumeQuiz(key, state));
+        remove.onclick = () => {
+          if (!confirm('Supprimer définitivement cette progression ?')) return;
+          localStorage.removeItem(key);
+          renderSavedQuizzes();
+        };
+        list.append(row);
+      }
+      document.getElementById('savedQuizzes').hidden = !list.childElementCount;
+    }
+
+    function resumeQuiz(key, state) {
+      const questions = state.order.map(i => QUIZ_DATA[i]);
+      if (questions.some(q => !q) || !questions[state.index]) {
+        alert('Ce questionnaire a changé et ne peut plus être repris.');
+        return;
+      }
+      activeSave = key;
+      quizTitle = state.title;
+      document.getElementById('participantName').textContent = state.name;
+      currentQuestions = questions;
+      currentQuestionIndex = state.index;
+      // Replay the current choice separately to restore feedback exactly once.
+      userAnswers = state.answers.slice(0, state.index).map((selectedIndex, i) => ({
+        question: questions[i], selectedIndex, isCorrect: selectedIndex === questions[i].answer
+      }));
+      userScore = userAnswers.filter(a => a.isCorrect).length;
+      navigate('quiz');
+      displayQuestion();
+      if (state.answers.length > state.index) selectAnswer(state.answers[state.index]);
+      else saveProgress();
+    }
+
+    window.addEventListener('storage', () => {
+      if (!document.getElementById('view-home').classList.contains('hidden')) renderSavedQuizzes();
+    });
+
     function showResults() {
+      if (activeSave && userAnswers.length === currentQuestions.length) {
+        try { localStorage.removeItem(activeSave); } catch { /* Storage unavailable */ }
+        activeSave = null;
+      }
       navigate('results');
       const total = currentQuestions.length;
       const score = userScore;
-      const pct = Math.round((score / total) * 100);
+      const pct = Math.floor(score * 1000 / total) / 10;
+      const percentage = pct.toLocaleString('fr-FR') + ' %';
+      const complete = userAnswers.length === total;
+      const passed = score * 100 >= total * 70;
+      printCertificate.hidden = !quizTitle || !complete || !passed;
+      document.getElementById('certificateStatus').textContent = !quizTitle
+        ? 'La révision des erreurs ne donne pas droit à un certificat.'
+        : !complete ? 'Terminez toutes les questions pour obtenir un certificat avec au moins 70 % de bonnes réponses.'
+        : passed ? 'Félicitations ! Votre certificat de réussite est prêt.'
+        : 'Il faut au moins 70 % de bonnes réponses pour obtenir le certificat.';
+      if (!printCertificate.hidden) {
+        document.getElementById('certificateName').textContent = document.getElementById('participantName').textContent;
+        document.getElementById('certificateQuiz').textContent = 'pour la réussite du questionnaire « ' + quizTitle + ' »';
+        document.getElementById('certificateScore').textContent = score + ' / ' + total + ' · ' + percentage + ' de bonnes réponses';
+        document.getElementById('certificateDate').textContent = 'Le ' + new Date().toLocaleDateString('fr-FR', { dateStyle: 'long' });
+      }
 
       document.getElementById('finalScoreVal').innerText = `${score} / ${total}`;
-      document.getElementById('finalPercentage').innerText = `${pct}% de conformité rituélique`;
+      document.getElementById('finalPercentage').innerText = `${percentage} de conformité rituélique`;
 
       const errors = userAnswers.filter(a => !a.isCorrect);
       document.getElementById('errorsCount').innerText = errors.length;
@@ -7038,11 +7601,14 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       const errorQuestions = userAnswers.filter(a => !a.isCorrect).map(a => a.question);
       if (errorQuestions.length === 0) return;
 
+      quizTitle = '';
       currentQuestions = errorQuestions;
       currentQuestionIndex = 0;
       userScore = 0;
       userAnswers = [];
 
+      activeSave = savePrefix + Date.now() + '.' + Math.random().toString(36).slice(2);
+      saveProgress();
       navigate('quiz');
       displayQuestion();
     }
