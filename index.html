@@ -280,10 +280,11 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       font:italic 36pt/1.05 "Snell Roundhand","Apple Chancery",Georgia,serif; overflow-wrap:anywhere; }
     #certificateQuiz { top:116mm; padding:0 16mm; text-wrap:balance; }
     #certificateScore { top:134mm; font-size:12pt; letter-spacing:.5pt; }
-    #certificate #certificateDate, #certificate .cert-footer { top:178mm; width:65mm; border-top:1px solid #ae914f; padding-top:3mm; font:11pt Georgia,serif; }
-    #certificate #certificateDate { left:106mm; width:53mm; }
-    #certificate .cert-footer { left:165mm; }
-
+    #certificate #certificateDate { top:145mm; font:italic 11pt Georgia,serif; }
+    #certificate .cert-footer { top:161mm; left:106mm; width:126mm; display:grid; grid-template-columns:1fr 1fr; column-gap:12mm; }
+    #certificate .cert-footer b { display:block; font:bold 11pt/7mm Georgia,serif; }
+    #certificate .cert-footer .role { padding-bottom:1mm; border-bottom:1px solid #ae914f; font:italic 12pt/7mm Georgia,serif; }
+    #certificate .cert-footer span { display:block; position:relative; overflow:hidden; height:25mm; }
   }
 </style>
 </head>
@@ -613,14 +614,25 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       <path fill="#f3dfab" d="M100 10L102 22L114 24L102 26L100 38L98 26L86 24L98 22Z"/>
       <text x="100" y="134" text-anchor="middle" fill="#202126" font-family="Georgia,serif" font-size="42">G</text>
     </svg>
-    <img class="issuer" src="logo-tikoze.png" alt="Ti Koze Mason">
+    <img class="issuer" src="logo-tikoze.png" alt="Tikoze Mason">
     <h1>Certificat <span>de réussite</span></h1>
     <small class="presentation">Ce certificat est décerné à</small>
     <strong id="certificateName"></strong>
     <span id="certificateQuiz"></span>
     <b id="certificateScore"></b>
     <small id="certificateDate"></small>
-    <div class="cert-footer">Signature de Tikoze Mason</div>
+    <div class="cert-footer">
+      <div>
+        <div class="role">Coordonnateur</div>
+        <b>Geniald DORVIL</b>
+        <span></span>
+      </div>
+      <div>
+        <div class="role">Secrétaire Général</div>
+        <b>Chrisolsen LAMBERT</b>
+        <span></span>
+      </div>
+    </div>
   </article>
 
   <footer class="border-t border-masonic-border bg-masonic-card py-6 text-center text-xs text-gray-500 font-serif">
@@ -7615,7 +7627,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         recipient.textContent = document.getElementById('participantName').textContent;
         recipient.style.fontSize = recipient.textContent.length > 38 ? '23pt' : recipient.textContent.length > 26 ? '29pt' : '36pt';
         document.getElementById('certificateQuiz').textContent = 'pour la réussite du questionnaire « ' + quizTitle + ' »';
-        document.getElementById('certificateScore').textContent = 'Score de ' + score + ' / ' + total + ' · ' + percentage + ' de bonnes réponses';
+        document.getElementById('certificateScore').textContent = 'Résultat obtenu : ' + score + '/' + total + ', correspondant à un taux de réussite de ' + percentage + '.';
         document.getElementById('certificateDate').textContent = 'Délivré le ' + new Date().toLocaleDateString('fr-FR', { dateStyle: 'long' });
       }
 
