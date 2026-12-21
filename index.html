@@ -285,6 +285,8 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     #certificate .cert-footer b { display:block; font:bold 11pt/7mm Georgia,serif; }
     #certificate .cert-footer .role { padding-bottom:1mm; border-bottom:1px solid #ae914f; font:italic 12pt/7mm Georgia,serif; }
     #certificate .cert-footer span { display:block; position:relative; overflow:hidden; height:25mm; }
+    /* Centre le tracé dans les marges transparentes du PNG original. */
+    #certificate .cert-footer img { position:absolute; width:110mm; max-width:none; height:auto; left:50%; top:53%; transform:translate(-51.5%,-47.5%); }
   }
 </style>
 </head>
@@ -625,7 +627,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       <div>
         <div class="role">Coordonnateur</div>
         <b>Geniald DORVIL</b>
-        <span></span>
+        <span><img src="Geniald Sign.png" alt="Signature de Geniald"></span>
       </div>
       <div>
         <div class="role">Secrétaire Général</div>
