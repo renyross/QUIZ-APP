@@ -258,10 +258,23 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     .rite-path button { min-height: 44px; padding: 6px 10px; border: 1px solid #c7aa7240; border-radius: 8px; color: #d1b580; font-size: 0.75rem; }
     .rite-path button:hover { background: #c7aa7220; }
   #certificate, #printCertificate[hidden] { display: none; }
+  #certificateTools { display:none; }
+  @media screen {
+    body.certificate-print { display:block; margin:0; padding:16px 0; background:#0c1421; }
+    body.certificate-print > :not(#certificate):not(#certificateTools) { display:none !important; }
+    body.certificate-print #certificate { margin:auto; zoom:var(--paper-scale,1); }
+    body.certificate-print #certificateTools { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; padding:0 12px 16px; }
+    #certificateTools button, #certificateTools a { border:1px solid #d4af37; border-radius:8px; padding:10px 16px; color:white; cursor:pointer; }
+    #certificateTools #retryPrint { color:#102339; background:#d4af37; font-weight:bold; }
+    #certificateTools p { width:100%; text-align:center; font-size:14px; color:white; }
+  }
+</style>
+<style id="certificateStyles">
   @media print {
     @page { size: A4 landscape; margin: 0; }
     body.certificate-print { display:block; min-height:0; background:white; margin:0; padding:0; }
     body.certificate-print > :not(#certificate), body.certificate-print::before, body.certificate-print::after { display:none !important; }
+  }
     body.certificate-print #certificate {
       display:block; position:relative; width:297mm; height:209.9mm; overflow:hidden;
       color:#25262a; text-align:center; font:14pt/1.25 Georgia, serif;
@@ -287,7 +300,6 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     #certificate .cert-footer span { display:block; position:relative; overflow:hidden; height:25mm; }
     /* Centre le tracé dans les marges transparentes du PNG original. */
     #certificate .cert-footer img { position:absolute; width:110mm; max-width:none; height:auto; left:50%; top:53%; transform:translate(-51.5%,-47.5%); }
-  }
 </style>
 </head>
 <body class="pave-subtil flex flex-col min-h-screen selection:bg-masonic-gold selection:text-black">
@@ -579,6 +591,12 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     </section>
   </main>
 
+  <div id="certificateTools">
+    <button type="button" id="returnResults">Retour aux résultats</button>
+    <button type="button" id="retryPrint">Imprimer ou enregistrer en PDF</button>
+    <a id="saveCertificate" download="Certificat-Tikoze-Mason.html" hidden>Télécharger la copie imprimable (.html)</a>
+    <p role="status" id="printHelp">Si rien ne s’ouvre, utilisez le menu Imprimer de votre navigateur ou ouvrez le quiz dans Safari ou Chrome.</p>
+  </div>
   <article id="certificate" lang="fr">
     <svg class="frame" viewBox="0 0 1188 840" preserveAspectRatio="none" aria-hidden="true">
       <defs>
@@ -7351,12 +7369,64 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
 
     let quizTitle = '';
     const printCertificate = document.getElementById('printCertificate');
+    const paper = document.getElementById('certificate');
+    const saveCertificate = document.getElementById('saveCertificate');
+    const retryPrint = document.getElementById('retryPrint');
+    function fitPaper() {
+      if (!document.body.classList.contains('certificate-print')) return;
+      const scale = Math.min(1, (document.documentElement.clientWidth - 16) / paper.offsetWidth);
+      paper.style.setProperty('--paper-scale', scale);
+    }
+    window.addEventListener('resize', fitPaper);
+
+    // Keep an offline copy available when an embedded browser ignores print().
+    async function preparePrintableCopy() {
+      const copy = paper.cloneNode(true);
+      copy.removeAttribute('style');
+      const images = [...paper.querySelectorAll('img')];
+      await Promise.all([...copy.querySelectorAll('img')].map(async (img, i) => {
+        const original = images[i];
+        await original.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = original.naturalWidth;
+        canvas.height = original.naturalHeight;
+        canvas.getContext('2d').drawImage(original, 0, 0);
+        img.src = canvas.toDataURL();
+      }));
+      if (!document.body.classList.contains('certificate-print')) return;
+      const html = '<!doctype html><html lang="fr"><meta charset="utf-8"><title>Certificat Tikoze Mason</title>'
+        + document.getElementById('certificateStyles').outerHTML
+        + '<style>body{margin:0}#certificate *{box-sizing:border-box}</style>'
+        + '<body class="certificate-print">' + copy.outerHTML + '</body></html>';
+      if (saveCertificate.href) URL.revokeObjectURL(saveCertificate.href);
+      saveCertificate.href = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
+      saveCertificate.hidden = false;
+    }
+    function requestPrint() {
+      try { window.print(); }
+      catch { document.getElementById('printHelp').textContent = 'Impression indisponible. Ouvrez cette page dans Safari ou Chrome pour imprimer.'; }
+    }
     printCertificate.addEventListener('click', () => {
       if (printCertificate.hidden) return;
       document.body.classList.add('certificate-print');
-      window.print();
+      fitPaper();
+      window.scrollTo(0, 0);
+      retryPrint.focus();
+      preparePrintableCopy().catch(() => { saveCertificate.hidden = true; });
+      requestPrint();
     });
-    window.addEventListener('afterprint', () => document.body.classList.remove('certificate-print'));
+    retryPrint.addEventListener('click', requestPrint);
+    function closeCertificate() {
+      document.body.classList.remove('certificate-print');
+      if (saveCertificate.href) URL.revokeObjectURL(saveCertificate.href);
+      saveCertificate.removeAttribute('href');
+      saveCertificate.hidden = true;
+      printCertificate.focus();
+    }
+    document.getElementById('returnResults').addEventListener('click', closeCertificate);
+    window.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && document.body.classList.contains('certificate-print')) closeCertificate();
+    });
 
     function beginQuiz(catId, limit) {
       let questions;
