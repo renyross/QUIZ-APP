@@ -7773,7 +7773,9 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         const recipient = document.getElementById('certificateName');
         recipient.textContent = document.getElementById('participantName').textContent;
         recipient.style.fontSize = recipient.textContent.length > 38 ? '23pt' : recipient.textContent.length > 26 ? '29pt' : '36pt';
-        document.getElementById('certificateQuiz').textContent = 'pour la réussite du questionnaire « ' + quizTitle + ' »';
+        const certificateTitle = quizTitle === 'Session de révision'
+          ? 'Catéchisme et INSTRUCTION RITUÉLIQUE' : quizTitle;
+        document.getElementById('certificateQuiz').textContent = 'pour la réussite du questionnaire « ' + certificateTitle + ' »';
         document.getElementById('certificateScore').textContent = 'Résultat obtenu : ' + score + '/' + total + ', correspondant à un taux de réussite de ' + percentage + '.';
         document.getElementById('certificateDate').textContent = 'Délivré le ' + new Date().toLocaleDateString('fr-FR', { dateStyle: 'long' });
         preparePrintableCopy(version).catch(() => {
