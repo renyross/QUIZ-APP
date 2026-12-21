@@ -646,12 +646,12 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     <div class="cert-footer">
       <div>
         <div class="role">Coordonnateur</div>
-        <b>Geniald DORVIL</b>
+        <b>Geniald Dorvil</b>
         <span><img src="Geniald Sign.png" alt="Signature de Geniald"></span>
       </div>
       <div>
         <div class="role">Secrétaire Général</div>
-        <b>Chrisolsen LAMBERT</b>
+        <b>Chrisolsen Lambert</b>
         <span class="lambert"><img src="Lambert.png" alt="Signature de Chrisolsen Lambert"></span>
       </div>
     </div>
@@ -7354,6 +7354,16 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       requestQuizAccess(() => askParticipantName(catId, limit));
     }
 
+    let certificateRecipient = '';
+    function formatSurname(value) {
+      return value.replace(/[\p{L}\p{M}]+/gu, part => {
+        if (part === part.toLocaleUpperCase('fr-FR') || part === part.toLocaleLowerCase('fr-FR')) {
+          return part[0].toLocaleUpperCase('fr-FR') + part.slice(1).toLocaleLowerCase('fr-FR');
+        }
+        return part;
+      });
+    }
+
     function askParticipantName(catId, limit) {
       const dialog = document.getElementById('participantDialog');
       const form = document.getElementById('participantForm');
@@ -7363,6 +7373,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         const first = form.elements.firstName.value.trim();
         const last = form.elements.lastName.value.trim();
         document.getElementById('participantName').textContent = first + ' ' + last;
+        certificateRecipient = first + ' ' + formatSurname(last);
         dialog.close();
         beginQuiz(catId, limit);
       };
@@ -7667,6 +7678,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       try {
         const state = {
           name: document.getElementById('participantName').textContent,
+          certificateRecipient,
           title: quizTitle,
           order: currentQuestions.map(q => questionPositions.get(q)),
           index: currentQuestionIndex,
@@ -7730,6 +7742,9 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       activeSave = key;
       quizTitle = state.title;
       document.getElementById('participantName').textContent = state.name;
+      // Older saves only contain the full name.
+      certificateRecipient = state.certificateRecipient || state.name.replace(/^(\S+)(\s+)(.+)$/u,
+        (_, first, space, last) => first + space + formatSurname(last));
       currentQuestions = questions;
       currentQuestionIndex = state.index;
       // Replay the current choice separately to restore feedback exactly once.
@@ -7771,7 +7786,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         status.textContent = 'Félicitations ! Préparation du PDF…';
         const version = certificateVersion;
         const recipient = document.getElementById('certificateName');
-        recipient.textContent = document.getElementById('participantName').textContent;
+        recipient.textContent = certificateRecipient;
         recipient.style.fontSize = recipient.textContent.length > 38 ? '23pt' : recipient.textContent.length > 26 ? '29pt' : '36pt';
         const certificateTitle = quizTitle === 'Session de révision'
           ? 'Catéchisme et instruction rituélique' : quizTitle;
