@@ -257,7 +257,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     .rite-path div { display: flex; gap: 8px; flex-wrap: wrap; }
     .rite-path button { min-height: 44px; padding: 6px 10px; border: 1px solid #c7aa7240; border-radius: 8px; color: #d1b580; font-size: 0.75rem; }
     .rite-path button:hover { background: #c7aa7220; }
-  #certificate, #printCertificate[hidden] { display: none; }
+  #certificate, #downloadPDF[hidden], #printCertificate[hidden] { display: none; }
   #certificateTools { display:none; }
   @media screen {
     body.certificate-print { display:block; margin:0; padding:16px 0; background:#0c1421; }
@@ -299,7 +299,8 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     #certificate .cert-footer .role { padding-bottom:1mm; border-bottom:1px solid #ae914f; font:italic 12pt/7mm Georgia,serif; }
     #certificate .cert-footer span { display:block; position:relative; overflow:hidden; height:25mm; }
     /* Centre le tracé dans les marges transparentes du PNG original. */
-    #certificate .cert-footer img { position:absolute; width:110mm; max-width:none; height:auto; left:50%; top:53%; transform:translate(-51.5%,-47.5%); }
+    #certificate .cert-footer .lambert img { display:block; width:47mm; height:auto; margin:2mm auto; clip-path:polygon(10% 3%,90% 3%,90% 40%,99% 40%,99% 100%,10% 100%); }
+    #certificate .cert-footer span:not(.lambert) img { position:absolute; width:110mm; max-width:none; height:auto; left:50%; top:53%; transform:translate(-51.5%,-47.5%); }
 </style>
 </head>
 <body class="pave-subtil flex flex-col min-h-screen selection:bg-masonic-gold selection:text-black">
@@ -531,7 +532,8 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
 
         <div class="mb-6 text-masonic-gold">
           <p id="certificateStatus" class="mb-3"></p>
-          <button hidden id="printCertificate" class="rounded-xl bg-masonic-gold text-black px-5 py-3 font-bold">Imprimer le certificat ou enregistrer en PDF</button>
+          <a hidden id="downloadPDF" download="Certificat-Tikoze-Mason.pdf" class="inline-block rounded-xl bg-masonic-gold text-black px-5 py-3 font-bold mb-3">Télécharger le certificat PDF</a>
+          <button hidden id="printCertificate" class="rounded-xl bg-masonic-gold text-black px-5 py-3 font-bold">Voir ou imprimer le certificat</button>
         </div>
 
         <div id="finalJudgmentText" class="p-4 rounded-xl bg-masonic-blue/20 border border-masonic-border text-sm font-serif italic text-gray-200 mb-8 max-w-xl mx-auto">
@@ -650,7 +652,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       <div>
         <div class="role">Secrétaire Général</div>
         <b>Chrisolsen LAMBERT</b>
-        <span></span>
+        <span class="lambert"><img src="Lambert.png" alt="Signature de Chrisolsen Lambert"></span>
       </div>
     </div>
   </article>
@@ -7379,8 +7381,75 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
     }
     window.addEventListener('resize', fitPaper);
 
+    const downloadPDF = document.getElementById('downloadPDF');
+    let certificateVersion = 0;
+    function resetDownloads() {
+      certificateVersion++;
+      for (const link of [saveCertificate, downloadPDF]) {
+        if (link.href) URL.revokeObjectURL(link.href);
+        link.removeAttribute('href');
+        link.hidden = true;
+      }
+    }
+
+    // One A4 landscape page with a full-bleed JPEG. Offsets count bytes, not characters.
+    function singlePagePDF(jpeg, width, height) {
+      const chunks = [], offsets = [0];
+      let size = 0;
+      function append(data) {
+        chunks.push(data);
+        size += typeof data === 'string' ? data.length : data.size;
+      }
+      function object(id, content) {
+        offsets[id] = size;
+        append(id + ' 0 obj\n' + content + '\nendobj\n');
+      }
+      append('%PDF-1.4\n');
+      object(1, '<< /Type /Catalog /Pages 2 0 R >>');
+      object(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+      object(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] /Resources << /XObject << /PageImage 5 0 R >> >> /Contents 4 0 R >>');
+      const draw = 'q 841.89 0 0 595.28 0 0 cm /PageImage Do Q\n';
+      object(4, '<< /Length ' + draw.length + ' >>\nstream\n' + draw + 'endstream');
+      offsets[5] = size;
+      append('5 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + width + ' /Height ' + height
+        + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.size + ' >>\nstream\n');
+      append(jpeg);
+      append('\nendstream\nendobj\n');
+      const start = size;
+      append('xref\n0 6\n0000000000 65535 f \n');
+      for (const offset of offsets.slice(1)) append(String(offset).padStart(10,'0') + ' 00000 n \n');
+      append('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + start + '\n%%EOF\n');
+      return new Blob(chunks, {type:'application/pdf'});
+    }
+
+    async function renderPDF(copy) {
+      // Reuse the print layout and embedded images, keeping participant data on the device.
+      const wrapper = document.createElement('div');
+      wrapper.className = 'certificate-print';
+      const style = document.createElement('style');
+      style.textContent = document.getElementById('certificateStyles').textContent
+        .replace('body.certificate-print #certificate {', '.certificate-print #certificate {')
+        + '#certificate * {box-sizing:border-box}';
+      wrapper.append(style, copy);
+      const content = new XMLSerializer().serializeToString(wrapper);
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="2970" height="2100" viewBox="0 0 1122.52 793.7">'
+        + '<foreignObject width="1123" height="794">' + content + '</foreignObject></svg>';
+      const img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      await img.decode();
+      const page = document.createElement('canvas');
+      page.width = 2970;
+      page.height = 2100;
+      const ctx = page.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      if (!ctx.getImageData(100, 100, 1, 1).data[3]) throw new Error('Empty page');
+      const jpeg = await new Promise(resolve => page.toBlob(resolve, 'image/jpeg', 0.96));
+      if (!jpeg || jpeg.type !== 'image/jpeg') throw new Error('JPEG unavailable');
+      return singlePagePDF(jpeg, page.width, page.height);
+    }
+
     // Keep an offline copy available when an embedded browser ignores print().
-    async function preparePrintableCopy() {
+    async function preparePrintableCopy(version) {
       const copy = paper.cloneNode(true);
       copy.removeAttribute('style');
       const images = [...paper.querySelectorAll('img')];
@@ -7393,7 +7462,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         canvas.getContext('2d').drawImage(original, 0, 0);
         img.src = canvas.toDataURL();
       }));
-      if (!document.body.classList.contains('certificate-print')) return;
+      if (version !== certificateVersion) return;
       const html = '<!doctype html><html lang="fr"><meta charset="utf-8"><title>Certificat Tikoze Mason</title>'
         + document.getElementById('certificateStyles').outerHTML
         + '<style>body{margin:0}#certificate *{box-sizing:border-box}</style>'
@@ -7401,6 +7470,11 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       if (saveCertificate.href) URL.revokeObjectURL(saveCertificate.href);
       saveCertificate.href = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
       saveCertificate.hidden = false;
+      const pdf = await renderPDF(copy);
+      if (version !== certificateVersion) return;
+      downloadPDF.href = URL.createObjectURL(pdf);
+      downloadPDF.hidden = false;
+      document.getElementById('certificateStatus').textContent = 'Félicitations ! Votre certificat de réussite est prêt.';
     }
     function requestPrint() {
       try { window.print(); }
@@ -7412,15 +7486,12 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       fitPaper();
       window.scrollTo(0, 0);
       retryPrint.focus();
-      preparePrintableCopy().catch(() => { saveCertificate.hidden = true; });
-      requestPrint();
+
     });
     retryPrint.addEventListener('click', requestPrint);
     function closeCertificate() {
       document.body.classList.remove('certificate-print');
-      if (saveCertificate.href) URL.revokeObjectURL(saveCertificate.href);
-      saveCertificate.removeAttribute('href');
-      saveCertificate.hidden = true;
+
       printCertificate.focus();
     }
     document.getElementById('returnResults').addEventListener('click', closeCertificate);
@@ -7688,6 +7759,7 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
       const percentage = pct.toLocaleString('fr-FR') + ' %';
       const complete = userAnswers.length === total;
       const passed = score * 100 >= total * 70;
+      resetDownloads();
       printCertificate.hidden = !quizTitle || !complete || !passed;
       document.getElementById('certificateStatus').textContent = !quizTitle
         ? 'La révision des erreurs ne donne pas droit à un certificat.'
@@ -7695,12 +7767,18 @@ footer .font-cinzel { color:#a99a7b; font-size:10px; }
         : passed ? 'Félicitations ! Votre certificat de réussite est prêt.'
         : 'Il faut au moins 70 % de bonnes réponses pour obtenir le certificat.';
       if (!printCertificate.hidden) {
+        const status = document.getElementById('certificateStatus');
+        status.textContent = 'Félicitations ! Préparation du PDF…';
+        const version = certificateVersion;
         const recipient = document.getElementById('certificateName');
         recipient.textContent = document.getElementById('participantName').textContent;
         recipient.style.fontSize = recipient.textContent.length > 38 ? '23pt' : recipient.textContent.length > 26 ? '29pt' : '36pt';
         document.getElementById('certificateQuiz').textContent = 'pour la réussite du questionnaire « ' + quizTitle + ' »';
         document.getElementById('certificateScore').textContent = 'Résultat obtenu : ' + score + '/' + total + ', correspondant à un taux de réussite de ' + percentage + '.';
         document.getElementById('certificateDate').textContent = 'Délivré le ' + new Date().toLocaleDateString('fr-FR', { dateStyle: 'long' });
+        preparePrintableCopy(version).catch(() => {
+          if (version === certificateVersion) status.textContent = 'Ouvrez le certificat et choisissez Imprimer pour l’enregistrer en PDF.';
+        });
       }
 
       document.getElementById('finalScoreVal').innerText = `${score} / ${total}`;
